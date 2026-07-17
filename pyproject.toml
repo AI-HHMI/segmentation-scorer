@@ -62,6 +62,13 @@ platforms = ["linux-64"]
 [tool.pixi.system-requirements]
 libc = { family = "glibc", version = "2.34" }
 
+# Force the env's own libstdc++ (which has CXXABI_1.3.15) onto LD_LIBRARY_PATH so
+# it is loaded before the old system /lib64/libstdc++.so.6. torch (PyPI cu128) has
+# no RPATH for libstdc++, so without this it grabs the system lib first and the
+# later scipy import fails with `CXXABI_1.3.15 not found`.
+[tool.pixi.activation.env]
+LD_LIBRARY_PATH = "$CONDA_PREFIX/lib:$LD_LIBRARY_PATH"
+
 [tool.pixi.dependencies]
 python = "3.11.*"
 cuda-toolkit = "12.8.*"

@@ -11,4 +11,4 @@ mkdir -p ~/logs/segscorer
 
 bsub -J segscorer-$d -e ~/logs/segscorer/segscorer-$d.err -o ~/logs/segscorer/segscorer-$d.out \
     -n 12 -q gpu_h100 -R "span[hosts=1]" -gpu "num=1:aff=yes" -W 24:00 \
-    pixi run train --devices -1
+    /bin/bash -c 'module load cuda/12.8; pixi run train --devices -1'
