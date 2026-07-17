@@ -5,6 +5,8 @@ Usage:
 """
 
 import argparse
+import shutil
+from datetime import datetime
 from pathlib import Path
 
 import torch
@@ -57,20 +59,41 @@ def main():
     else:
         devices = int(devices)
 
-    out_dir = Path(training.get("output_dir", "./output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-
+    # Per-run output folders (posetail-style): each run gets its own self-contained
+    # directory under <output_dir> holding its wandb files + checkpoints + config.
+    base_dir = Path(training.get("output_dir", "./output"))
     wandb_cfg = cfg.get("wandb")
-    if wandb_cfg and wandb_cfg.get("enabled", True):
+    use_wandb = bool(wandb_cfg and wandb_cfg.get("enabled", True))
+
+    if use_wandb:
+        # config=cfg -> the full run config appears in wandb's Config panel.
         logger = WandbLogger(project=wandb_cfg.get("project", "segmentation-scorer"),
-                             save_dir=wandb_cfg.get("dir", "./wandb"),
+                             save_dir=str(base_dir), config=cfg,
                              mode=wandb_cfg.get("mode", "online"))
+        # Materialize the run (rank 0) to get <base>/wandb/run-<ts>-<id>/.
+        run_dir = Path(logger.experiment.dir).parent
     else:
-        # CSV fallback so metrics are inspectable without wandb
-        logger = CSVLogger(save_dir=str(out_dir), name="csv_logs")
+        run_dir = base_dir / datetime.now().strftime("run-%Y%m%d-%H%M%S")
+        logger = CSVLogger(save_dir=str(run_dir), name="csv_logs")
+
+    ckpt_dir = run_dir / "checkpoints"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+
+    # Save the source config into the run folder (and upload it to wandb).
+    saved_config = run_dir / "config.yaml"
+    shutil.copy(args.config, saved_config)
+
+    # Record where this run lives: full path + just the dirname.
+    run_info = {"run_dir": str(run_dir), "run_name": run_dir.name}
+    if use_wandb:
+        logger.experiment.config.update(run_info, allow_val_change=True)
+        logger.experiment.save(str(saved_config))
+    logger.log_hyperparams(run_info)
+    print(f"run_dir  = {run_dir}")
+    print(f"run_name = {run_dir.name}")
 
     callbacks = [
-        ModelCheckpoint(dirpath=out_dir, monitor="train_loss", mode="min",
+        ModelCheckpoint(dirpath=ckpt_dir, monitor="train_loss", mode="min",
                         save_top_k=3, filename="{epoch}-{step}-{train_loss:.3f}",
                         save_on_train_epoch_end=True),
         LearningRateMonitor(logging_interval="step"),
