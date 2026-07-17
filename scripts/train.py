@@ -22,8 +22,9 @@ from segscorer.lightning_module import SegScorer
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", type=str, required=True)
-    ap.add_argument("--devices", type=str, default="1",
-                    help="number of GPUs (int) or comma-separated device ids")
+    ap.add_argument("--devices", type=str, default="0",
+                    help="GPU device id (e.g. 0), comma-separated ids (e.g. 0,1,2,3), "
+                         "or -1 for all available GPUs")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -52,12 +53,17 @@ def main():
         max_epochs=training.get("max_epochs", 100),
     )
 
-    # devices: int count or explicit id list
-    devices = args.devices
-    if "," in devices:
-        devices = [int(d) for d in devices.split(",")]
+    # devices: a single GPU id, comma-separated ids, or -1 for all visible GPUs.
+    devices = args.devices.strip()
+    if devices == "-1":
+        devices = -1
+        multi_gpu = torch.cuda.device_count() > 1
+    elif "," in devices:
+        devices = [int(d) for d in devices.split(",") if d.strip() != ""]
+        multi_gpu = len(devices) > 1
     else:
-        devices = int(devices)
+        devices = [int(devices)]  # pin to a single specific GPU id
+        multi_gpu = False
 
     # Per-run output folders (posetail-style): each run gets its own self-contained
     # directory under <output_dir> holding its wandb files + checkpoints + config.
@@ -102,7 +108,7 @@ def main():
     trainer = pl.Trainer(
         accelerator="gpu",
         devices=devices,
-        strategy="ddp_find_unused_parameters_false" if (isinstance(devices, list) and len(devices) > 1) else "auto",
+        strategy="ddp_find_unused_parameters_true" if multi_gpu else "auto",
         max_epochs=training.get("max_epochs", 100),
         precision=training.get("precision", "16-mixed"),
         limit_train_batches=training.get("limit_train_batches", 1.0),

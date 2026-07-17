@@ -44,7 +44,7 @@ training:
   limit_val_batches: 1.0
 
 wandb:
-  enabled: false
+  enabled: true
   project: "segmentation-scorer"
   mode: "online"
   # dir defaults to <output_dir>/wandb; set here to override

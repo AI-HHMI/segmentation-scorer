@@ -221,3 +221,6 @@ __marimo__/
 output/
 output_verify/
 wandb/
+
+# Secrets (WANDB_API_KEY etc.)
+setup_env_vars.sh
