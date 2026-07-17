@@ -30,11 +30,10 @@ dependencies = [
     "Pillow",
     "pyyaml",
     "scikit-image",
-    "torch",
     "wandb",
     "x-transformers",
     "zarr>=3.0",
-    "tensorstore", 
+    "tensorstore",
     "huggingface_hub",
     "scikit-learn",
     "miao-io"
@@ -51,6 +50,53 @@ testing = [
 [tool.setuptools.packages.find]
 where = ["."]
 exclude = ["tests*"]
+
+# ---------------------------------------------------------------------------
+# pixi environment (inline, mirrors posetail-next). The target GPU is a
+# Blackwell RTX PRO 6000 (sm_120) -> torch must come from the cu128 wheels.
+# ---------------------------------------------------------------------------
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.system-requirements]
+libc = { family = "glibc", version = "2.34" }
+
+[tool.pixi.dependencies]
+python = "3.11.*"
+cuda-toolkit = "12.8.*"
+numpy = "==1.26"
+scipy = "<1.17"
+setuptools = "<81"
+pip = "*"
+pytest = "*"
+jupyter = "*"
+nbconvert = "*"
+ipython = "*"
+ipywidgets = "*"
+ipympl = "*"
+
+[tool.pixi.pypi-dependencies]
+segscorer = { path = ".", editable = true }
+torch = { version = "<3", index = "https://download.pytorch.org/whl/cu128" }
+torchvision = { version = "*", index = "https://download.pytorch.org/whl/cu128" }
+torchaudio = { version = "*", index = "https://download.pytorch.org/whl/cu128" }
+muvit = { path = "/groups/karashchuk/home/karashchukl/builds/mia-muvit", editable = true }
+
+[tool.pixi.environments]
+default = { solve-group = "default" }
+dev = { features = ["dev"], solve-group = "default" }
+
+[tool.pixi.feature.dev.dependencies]
+matplotlib = "*"
+ipython = "*"
+
+[tool.pixi.feature.dev.pypi-dependencies]
+pytest = "*"
+
+[tool.pixi.tasks]
+train = "python scripts/train.py --config configs/train.yaml"
+test = "pytest tests/ -v"
 
 [tool.setuptools_scm]
 version_scheme = "no-guess-dev"

@@ -1,0 +1,19 @@
+# miao VolumeDataset config for the scorer's training volumes.
+# Geometry matches the pretrained muvit encoder (ai-hhmi/muvit_mae_nisb_base):
+# levels (1,2,4) -> n_scales 3 / scales [0,1,2]; encoder patch_size 8 divides patch_size.
+volumes:
+  - name: "NISB Base Train Seed 0"
+    path: "/groups/troidl/troidllab/nisb/base/train/seed0/data.zarr"
+    image_key: "img"
+    zarr_version: "zarr2"
+    scales: [0, 1, 2]
+    label_key: "labels/seg"
+    normalize: true
+
+n_scales: 3
+output_axes: "lcxyz"          # -> img (L, C, X, Y, Z); required by the muvit encoder
+patch_size: [64, 64, 32]      # crop dims (divisible by encoder patch_size 8)
+bbox_mode: "relative"
+isotropic: false
+samples_per_epoch: 64
+cache_bytes: 1073741824

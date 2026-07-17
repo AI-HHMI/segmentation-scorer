@@ -1,0 +1,47 @@
+seed: 42
+
+data:
+  train_config: configs/data/train.yaml
+  val_config: configs/data/val.yaml
+  batch_size: 1
+  num_workers: 4
+  augment_flip: true
+  augment_contrast: true
+
+model:
+  pretrained_hf: "ai-hhmi/muvit_mae_nisb_base"   # null -> random-init encoder
+  mask_total_stride: 16
+  mask_slice_axis: 2          # slice along Z (last spatial axis)
+  decoder_layers: 4
+  decoder_heads: 8
+  pool_heads: 8
+  score_hidden: 64
+  use_precision: true
+
+loss:
+  margin: 0.5
+  precision_reg_weight: 0.01
+  score_reg_weight: 0.001
+
+corruption:
+  morphological: 0.6
+  drop_add_regions: 0.5
+  merge_split: 0.4
+  affine_shift: 0.4
+
+training:
+  learning_rate: 1.0e-4
+  weight_decay: 0.05
+  warmup_epochs: 2
+  max_epochs: 50
+  precision: "16-mixed"
+  output_dir: "./output"
+  log_every_n_steps: 5
+  limit_train_batches: 1.0
+  limit_val_batches: 1.0
+
+wandb:
+  enabled: false
+  project: "segmentation-scorer"
+  mode: "online"
+  dir: "./wandb"

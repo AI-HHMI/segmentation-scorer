@@ -1,0 +1,17 @@
+# miao VolumeDataset config for the scorer's validation volume (held-out NISB seed).
+volumes:
+  - name: "NISB Base Train Seed 4 (val)"
+    path: "/groups/troidl/troidllab/nisb/base/train/seed4/data.zarr"
+    image_key: "img"
+    zarr_version: "zarr2"
+    scales: [0, 1, 2]
+    label_key: "labels/seg"
+    normalize: true
+
+n_scales: 3
+output_axes: "lcxyz"
+patch_size: [64, 64, 32]
+bbox_mode: "relative"
+isotropic: false
+samples_per_epoch: 16
+cache_bytes: 1073741824
