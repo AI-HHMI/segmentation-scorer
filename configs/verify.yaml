@@ -7,6 +7,13 @@ data:
   num_workers: 4
   augment_flip: true
   augment_contrast: true
+  instance:
+    min_voxels: 64
+    min_slices: 3
+  slice_drop:
+    drop_prob: 0.5
+    drop_frac: [0.1, 0.5]
+    min_kept: 2
 
 model:
   pretrained_hf: "ai-hhmi/muvit_mae_nisb_base"
@@ -19,14 +26,14 @@ model:
   use_precision: true
 
 loss:
-  margin: 0.5
-  precision_reg_weight: 0.01
+  margin: 0.25
+  precision_reg_weight: 0.15
   score_reg_weight: 0.001
 
 corruption:
   morphological: 0.6
   drop_add_regions: 0.5
-  merge_split: 0.4
+  fragment: 0.4
   affine_shift: 0.4
 
 training:

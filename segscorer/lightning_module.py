@@ -45,7 +45,7 @@ class SegScorer(pl.LightningModule):
             raise ValueError(f"NaN loss at step {self.global_step}")
 
         bs = scores.shape[0]
-        self.log(f"{prefix}loss", loss, on_step=(prefix == "train_"), on_epoch=True,
+        self.log(f"{prefix}loss", loss, on_step=(prefix == "train/"), on_epoch=True,
                  prog_bar=True, sync_dist=True, batch_size=bs)
         hist = self.criterion.loss_history
         for k in _LOG_METRICS:
@@ -57,10 +57,10 @@ class SegScorer(pl.LightningModule):
         return loss
 
     def training_step(self, batch, batch_idx):
-        return self._step(batch, "train_")
+        return self._step(batch, "train/")
 
     def validation_step(self, batch, batch_idx):
-        return self._step(batch, "val_")
+        return self._step(batch, "val/")
 
     def configure_optimizers(self):
         params = [p for p in self.model.parameters() if p.requires_grad]

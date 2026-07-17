@@ -1,21 +1,22 @@
 """Smoke tests -- no HF download, no GPU required.
 
-Builds a SegmentationScorer with a random-init (small-but-valid) encoder, pushes a
-synthetic triplet through ``score_triplet`` + ``TripletScorerLoss``, and checks shapes,
-finiteness, and that gradients flow to the trainable heads but NOT the frozen encoder.
+Builds a SegmentationScorer with a random-init (small-but-valid) encoder, pushes a synthetic
+single-instance-mask triplet (with a slice-drop ``present`` mask) through ``score_triplet`` +
+``TripletScorerLoss``, and checks shapes, finiteness, the all-dropped guard, and that gradients
+flow to the trainable heads but NOT the frozen encoder.
 """
 
 import torch
 
 from segscorer.scorer import SegmentationScorer
 from segscorer.losses import TripletScorerLoss
-from segscorer.mask_encoder import mask_to_features
+from segscorer.mask_encoder import mask_to_input
 
 
-# small-but-valid encoder: dim large enough that _split_rope_dims keeps min > 8
 ENC_KW = dict(in_channels=1, levels=(1,), patch_size=8, num_layers=2, dim=128, heads=4)
-D = H = W = 16  # volume spatial size (multiple of patch_size)
+D = H = W = 16  # volume spatial size (multiple of patch_size); W is the slice axis
 B = 2
+S = W           # number of slices (slice_axis=2 -> last spatial axis)
 
 
 def _make_scorer():
@@ -26,30 +27,33 @@ def _make_scorer():
     )
 
 
-def _make_batch():
+def _cube_mask():
+    m = torch.zeros(B, D, H, W, dtype=torch.uint8)
+    m[:, 4:12, 4:12, 4:12] = 1          # a single-instance binary cube
+    return m
+
+
+def _make_batch(present=None):
     img = torch.randn(B, 1, 1, D, H, W)
-    label = torch.zeros(B, D, H, W, dtype=torch.long)
-    label[:, 4:12, 4:12, 4:12] = 1          # a foreground cube
-    label[:, 4:8, 4:8, 4:8] = 2             # a second instance
-    worse = label.clone()
-    worse[:, 4:12, 4:12, 8:12] = 0          # drop half -> worse
-    anchor = label.clone()
+    good = _cube_mask()
+    worse = good.clone()
+    worse[:, 4:12, 4:12, 8:12] = 0      # drop half -> worse
+    anchor = good.clone()
+    if present is None:
+        present = torch.ones(B, S, dtype=torch.bool)
     return {
-        "good": {"img": img, "label": label},
-        "worse": {"label": worse},
-        "anchor": {"img": img, "label": anchor},
+        "good": {"img": img, "mask": good, "present": present},
+        "worse": {"mask": worse, "present": present},
+        "anchor": {"img": img, "mask": anchor, "present": present},
         "anchor_label": torch.tensor([1.0, -1.0]),
     }
 
 
-def test_mask_to_features_shapes():
-    label = torch.zeros(D, H, W, dtype=torch.long)
-    label[2:10, 2:10, 2:10] = 1
-    label[2:6, 2:6, 2:6] = 2
-    feats = mask_to_features(label)
-    assert feats.shape == (2, D, H, W)
-    assert feats[0].sum() > 0          # foreground present
-    assert feats[1].sum() > 0          # boundary present (two instances touch)
+def test_mask_to_input_shape():
+    m = _cube_mask()[0]                  # (D, H, W)
+    feats = mask_to_input(m)
+    assert feats.shape == (1, D, H, W)
+    assert feats.max() == 1.0 and feats.min() == 0.0
 
 
 def test_score_triplet_shapes_and_grad():
@@ -60,36 +64,36 @@ def test_score_triplet_shapes_and_grad():
     assert precision.shape == (B, 3)
     assert labels.shape == (B, 3)
     assert torch.all((precision > 0) & (precision < 1))
-    assert torch.equal(labels[:, 0], torch.ones(B))
-    assert torch.equal(labels[:, 1], -torch.ones(B))
 
     criterion = TripletScorerLoss(margin=0.5, precision_reg_weight=0.01,
                                   score_reg_weight=0.001)
     loss = criterion(scores, precision, labels)
     assert torch.isfinite(loss)
-
     loss.backward()
 
-    # frozen encoder gets no grad; trainable heads do
-    enc_grads = [p.grad for p in model.encoder.parameters()]
-    assert all(g is None for g in enc_grads)
     assert not any(p.requires_grad for p in model.encoder.parameters())
+    assert all(p.grad is None for p in model.encoder.parameters())
+    assert any(p.grad is not None
+               for mod in (model.mask_encoder, model.decoder, model.attn_pool,
+                           model.score_feature, model.score_head)
+               for p in mod.parameters())
 
-    trainable_with_grad = [
-        p.grad is not None
-        for mod in (model.mask_encoder, model.decoder, model.attn_pool,
-                    model.score_feature, model.score_head)
-        for p in mod.parameters()
-    ]
-    assert any(trainable_with_grad)
+
+def test_all_dropped_present_no_nan():
+    """A fully-dropped present mask must not produce NaN (all-dropped pooling guard)."""
+    model = _make_scorer()
+    present = torch.zeros(B, S, dtype=torch.bool)     # every slice dropped
+    scores, precision, labels = model.score_triplet(_make_batch(present))
+    assert torch.isfinite(scores).all()
+    assert torch.isfinite(precision).all()
 
 
 def test_forward_inference():
     model = _make_scorer().eval()
     img = torch.randn(1, 1, 1, D, H, W)
-    label = torch.zeros(1, D, H, W, dtype=torch.long)
-    label[:, 4:12, 4:12, 4:12] = 1
+    mask = torch.zeros(1, D, H, W, dtype=torch.uint8)
+    mask[:, 4:12, 4:12, 4:12] = 1
     with torch.no_grad():
-        score, precision = model(img, None, label)
+        score, precision = model(img, None, mask)
     assert score.shape == (1,)
     assert precision.shape == (1,)

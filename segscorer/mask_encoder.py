@@ -15,7 +15,7 @@ import math
 
 import torch
 import torch.nn as nn
-from einops import rearrange
+from einops import rearrange, repeat
 
 
 class LayerNorm2d(nn.Module):
@@ -39,35 +39,18 @@ class LayerNorm2d(nn.Module):
         return x
 
 
-def mask_to_features(label: torch.Tensor) -> torch.Tensor:
-    """Turn an integer instance-label volume into a 2-channel float representation.
+def mask_to_input(mask: torch.Tensor) -> torch.Tensor:
+    """Turn a single-instance binary mask into the 1-channel float input SAM2 expects.
 
-    channel 0 = foreground (``label > 0``); channel 1 = instance boundary (a voxel whose
-    6-neighbourhood contains a *different* label id). The boundary channel makes
-    merge/split corruptions visible -- they leave the binary foreground unchanged.
+    SAM2's mask encoder ingests one mask channel (`Conv2d(1, ...)`); a 0/1 mask needs no
+    sigmoid. Adds the channel axis.
 
     Args:
-        label: integer tensor, spatial shape ``(..., D, H, W)`` (any leading dims).
+        mask: mask tensor, spatial shape ``(..., D, H, W)`` (any leading dims), 0/1 or bool.
     Returns:
-        float tensor ``(..., 2, D, H, W)``.
+        float tensor ``(..., 1, D, H, W)``.
     """
-    label = label.long()
-    fg = (label > 0).to(torch.float32)
-
-    # A boundary voxel differs from at least one axis-neighbour. For each spatial axis,
-    # flag both voxels straddling a label change, then gate to foreground so only real
-    # instance edges (not the background field) are marked.
-    boundary = torch.zeros_like(label, dtype=torch.bool)
-    for axis in (-3, -2, -1):
-        a = label.movedim(axis, -1)
-        neq = a[..., 1:] != a[..., :-1]                 # (..., N-1) along this axis
-        side = torch.zeros_like(a, dtype=torch.bool)
-        side[..., :-1] |= neq                           # low side of each change
-        side[..., 1:] |= neq                            # high side of each change
-        boundary = boundary | side.movedim(-1, axis)
-    boundary = boundary.to(torch.float32) * fg
-
-    return torch.stack([fg, boundary], dim=-4)
+    return (mask > 0).to(torch.float32).unsqueeze(-4)
 
 
 class MaskEncoder2d(nn.Module):
@@ -83,7 +66,7 @@ class MaskEncoder2d(nn.Module):
             last spatial axis (``W``, typically ``Z``).
     """
 
-    def __init__(self, embed_dim: int, in_channels: int = 2, kernel_size: int = 3,
+    def __init__(self, embed_dim: int, in_channels: int = 1, kernel_size: int = 3,
                  stride: int = 2, padding: int = 1, total_stride: int = 16,
                  slice_axis: int = 2, activation=nn.GELU):
         super().__init__()
@@ -106,10 +89,18 @@ class MaskEncoder2d(nn.Module):
         encoder.append(nn.Conv2d(mask_out, embed_dim, kernel_size=1))
         self.encoder = encoder
 
-    def forward(self, mask_feats: torch.Tensor) -> torch.Tensor:
-        """mask_feats: ``(B, C, D, H, W)`` float. Returns ``(B, S*n, D)`` mask tokens.
+        # Learned token substituted for absent (dropped) slices -- SAM2's `no_mask_embed`
+        # / posetail's `missing_point`. Keeps dropped slices finite and consistent.
+        self.no_mask_embed = nn.Parameter(torch.zeros(embed_dim))
+        nn.init.normal_(self.no_mask_embed, std=0.02)
 
-        ``S`` = size of ``slice_axis``; ``n`` = per-slice token count after downsampling.
+    def forward(self, mask_feats: torch.Tensor, present: torch.Tensor | None = None):
+        """mask_feats: ``(B, C, D, H, W)`` float; ``present``: ``(B, S)`` bool over the slice
+        axis (True = mask present, False = dropped/absent).
+
+        Returns ``(tokens (B, S*n, D), pad_mask (B, S*n) bool)`` where ``pad_mask`` is True for
+        tokens of dropped slices (to be excluded from pooling). ``S`` = size of ``slice_axis``;
+        ``n`` = per-slice token count after downsampling.
         """
         b = mask_feats.shape[0]
         # move the chosen spatial slice axis to just after batch: (B, S, C, H2, W2)
@@ -118,5 +109,17 @@ class MaskEncoder2d(nn.Module):
         s = x.shape[1]
         x = rearrange(x, 'b s c h w -> (b s) c h w')
         x = self.encoder(x)                                          # (B*S, D, h', w')
-        x = rearrange(x, '(b s) d h w -> b (s h w) d', b=b, s=s)
-        return x
+        n = x.shape[-1] * x.shape[-2]
+        x = rearrange(x, '(b s) d h w -> b s (h w) d', b=b, s=s)      # (B, S, n, D)
+
+        if present is None:
+            pad_mask = torch.zeros(b, s * n, dtype=torch.bool, device=x.device)
+        else:
+            present = present.to(x.device).bool()                    # (B, S)
+            # substitute the learned no-mask token for dropped slices
+            drop = ~present                                          # (B, S)
+            x = torch.where(drop[:, :, None, None], self.no_mask_embed.to(x.dtype), x)
+            pad_mask = repeat(drop, 'b s -> b (s n)', n=n)           # True == drop
+
+        tokens = rearrange(x, 'b s n d -> b (s n) d')
+        return tokens, pad_mask

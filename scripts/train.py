@@ -42,6 +42,8 @@ def main():
         num_workers=data_cfg.get("num_workers", 4),
         augment_flip=data_cfg.get("augment_flip", True),
         augment_contrast=data_cfg.get("augment_contrast", True),
+        instance_cfg=data_cfg.get("instance"),
+        slice_drop_cfg=data_cfg.get("slice_drop"),
     )
 
     model = SegScorer(
@@ -99,8 +101,9 @@ def main():
     print(f"run_name = {run_dir.name}")
 
     callbacks = [
-        ModelCheckpoint(dirpath=ckpt_dir, monitor="train_loss", mode="min",
-                        save_top_k=3, filename="{epoch}-{step}-{train_loss:.3f}",
+        ModelCheckpoint(dirpath=ckpt_dir, monitor="train/loss", mode="min",
+                        save_top_k=3, auto_insert_metric_name=False,
+                        filename="epoch{epoch}-step{step}-loss{train/loss:.3f}",
                         save_on_train_epoch_end=True),
         LearningRateMonitor(logging_interval="step"),
     ]

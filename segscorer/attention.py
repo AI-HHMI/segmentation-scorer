@@ -83,6 +83,13 @@ class AttentionPooling(nn.Module):
 
     def forward(self, x: torch.Tensor, key_padding_mask: torch.Tensor = None) -> torch.Tensor:
         """x: ``[B, N, D]``; key_padding_mask: ``[B, N]`` bool (True = drop). Returns ``[B, D]``."""
+        if key_padding_mask is not None:
+            # all-dropped guard: a row masked everywhere would softmax over all -inf -> NaN;
+            # force-unmask it (its pooled value is then meaningless but finite).
+            all_dropped = key_padding_mask.all(dim=1)
+            if all_dropped.any():
+                key_padding_mask = key_padding_mask.clone()
+                key_padding_mask[all_dropped] = False
         kv = self.norm_kv(x)
         q = self.query.expand(x.shape[0], -1, -1)                    # [B, 1, D]
         pooled, _ = self.attn(q, kv, kv, key_padding_mask=key_padding_mask,

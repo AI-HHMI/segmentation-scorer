@@ -17,7 +17,7 @@ import torch.nn as nn
 from muvit.mae import MuViTMAE3d
 from muvit.encoders import MuViTEncoder3d
 
-from .mask_encoder import MaskEncoder2d, mask_to_features
+from .mask_encoder import MaskEncoder2d, mask_to_input
 from .attention import CrossAttentionDecoder, AttentionPooling
 
 
@@ -56,7 +56,7 @@ class SegmentationScorer(nn.Module):
 
         # --- trainable heads ---------------------------------------------------------
         self.mask_encoder = MaskEncoder2d(
-            embed_dim=dim, in_channels=2, total_stride=mask_total_stride,
+            embed_dim=dim, in_channels=1, total_stride=mask_total_stride,
             slice_axis=mask_slice_axis)
         self.decoder = CrossAttentionDecoder(
             dim=dim, num_layers=decoder_layers, heads=decoder_heads,
@@ -78,13 +78,14 @@ class SegmentationScorer(nn.Module):
             tokens, coords, _level_idx = self.encoder(img, bbox=bbox)
         return tokens, coords
 
-    def score(self, volume_tokens, volume_coords, label):
-        """volume_tokens ``[B, N, D]``, volume_coords ``[B, N, 3]``, label integer volume
-        ``(B, D, H, W)`` (level-0 segmentation). Returns (score ``[B]``, precision ``[B]``)."""
-        feats = mask_to_features(label).to(volume_tokens.dtype)      # (B, 2, D, H, W)
-        mask_tokens = self.mask_encoder(feats)                       # (B, N_m, D)
+    def score(self, volume_tokens, volume_coords, mask, present=None):
+        """volume_tokens ``[B, N, D]``, volume_coords ``[B, N, 3]``, ``mask`` single-instance
+        binary volume ``(B, D, H, W)``, ``present`` ``(B, S)`` bool over the slice axis (which
+        slices carry a mask). Returns (score ``[B]``, precision ``[B]``)."""
+        feats = mask_to_input(mask).to(volume_tokens.dtype)          # (B, 1, D, H, W)
+        mask_tokens, pad_mask = self.mask_encoder(feats, present)     # (B, N_m, D), (B, N_m)
         latents = self.decoder(mask_tokens, volume_tokens, volume_coords)
-        pooled = self.attn_pool(latents)                            # (B, D)
+        pooled = self.attn_pool(latents, key_padding_mask=pad_mask)  # (B, D)
         feat = self.score_feature(pooled)
         scores = self.score_head(feat)[..., 0]                      # (B,)
         if self.precision_head is not None:
@@ -93,10 +94,10 @@ class SegmentationScorer(nn.Module):
             precision = torch.ones_like(scores)
         return scores, precision
 
-    def forward(self, img, bbox, label):
+    def forward(self, img, bbox, mask, present=None):
         """Single-sample inference: returns (score ``[B]``, precision ``[B]``)."""
         vt, vc = self.encode_volume(img, bbox)
-        return self.score(vt, vc, label)
+        return self.score(vt, vc, mask, present)
 
     def score_triplet(self, batch):
         """Score a (good, worse, anchor) triplet. good+worse share the volume features;
@@ -104,8 +105,8 @@ class SegmentationScorer(nn.Module):
 
         ``batch`` keys:
           good/worse/anchor: dicts. good & anchor carry ``img`` ``(B,L,C,D,H,W)`` + ``bbox``
-            ``(B,L,2,3)`` + ``label`` ``(B,D,H,W)``; worse carries only ``label``
-            (shares good's volume).
+            ``(B,L,2,3)`` + ``mask`` ``(B,D,H,W)`` + ``present`` ``(B,S)``; worse carries
+            ``mask`` (+ shares good's volume and good's ``present``).
           anchor_label: ``[B]`` in {+1, -1}.
 
         Returns scores, precision, labels each ``[B, 3]`` (columns good, worse, anchor).
@@ -113,11 +114,13 @@ class SegmentationScorer(nn.Module):
         good, worse, anchor = batch['good'], batch['worse'], batch['anchor']
 
         vt, vc = self.encode_volume(good['img'], good.get('bbox'))
-        good_s, good_p = self.score(vt, vc, good['label'])
-        worse_s, worse_p = self.score(vt, vc, worse['label'])
+        good_s, good_p = self.score(vt, vc, good['mask'], good.get('present'))
+        # worse shares good's volume AND good's slice-drop pattern (missingness is not a
+        # good-vs-worse signal).
+        worse_s, worse_p = self.score(vt, vc, worse['mask'], good.get('present'))
 
         avt, avc = self.encode_volume(anchor['img'], anchor.get('bbox'))
-        anc_s, anc_p = self.score(avt, avc, anchor['label'])
+        anc_s, anc_p = self.score(avt, avc, anchor['mask'], anchor.get('present'))
 
         scores = torch.stack([good_s, worse_s, anc_s], dim=-1)       # (B, 3)
         precision = torch.stack([good_p, worse_p, anc_p], dim=-1)
