@@ -40,7 +40,7 @@ training:
   learning_rate: 1.0e-4
   weight_decay: 0.05
   warmup_epochs: 2
-  max_epochs: 50
+  max_epochs: 500
   precision: "16-mixed"
   # base results dir; each run gets its own subfolder holding wandb files + checkpoints +
   # config.yaml. wandb on -> <output_dir>/wandb/run-<ts>-<id>/{checkpoints,config.yaml};

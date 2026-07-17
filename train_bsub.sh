@@ -10,5 +10,5 @@ d=$(date +d%dh%H%M)
 mkdir -p ~/logs/segscorer
 
 bsub -J segscorer-$d -e ~/logs/segscorer/segscorer-$d.err -o ~/logs/segscorer/segscorer-$d.out \
-    -n 48 -q gpu_h100 -R "span[hosts=1]" -gpu "num=4:aff=yes" -W 48:00 \
+    -n 12 -q gpu_h100 -R "span[hosts=1]" -gpu "num=1:aff=yes" -W 24:00 \
     pixi run train --devices -1
