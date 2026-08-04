@@ -31,15 +31,29 @@ def morphological(mask, rng=None, max_iter=3):
 
 
 def drop_add_regions(mask, rng=None, n_regions=(1, 3), size_frac=(0.05, 0.2)):
-    """Remove chunks of the mask (false negatives) and/or add spurious blobs (false positives)."""
+    """Remove chunks of the mask (false negatives) and/or add spurious blobs (false positives).
+
+    Both kinds of box are anchored to the mask's own bounding box (padded by the box size),
+    so "added" boxes always land touching or overlapping existing foreground -- like a real
+    false-positive blob attached to the object -- rather than floating anywhere in the volume.
+    """
     rng = _rng(rng)
     out = _bin(mask)
     shape = np.array(out.shape)
+    coords = np.argwhere(out > 0)
+    if coords.shape[0] == 0:
+        lo, hi = np.zeros(out.ndim, dtype=int), shape - 1
+    else:
+        lo, hi = coords.min(0), coords.max(0)
     n = int(rng.integers(n_regions[0], n_regions[1] + 1))
     for _ in range(n):
         frac = rng.uniform(*size_frac)
         box = np.maximum((shape * frac).astype(int), 1)
-        start = np.array([int(rng.integers(0, max(shape[d] - box[d], 1)))
+        # anchor the start so the box overlaps [lo - box, hi] -- i.e. touches the bbox
+        lo_start = np.maximum(lo - box, 0)
+        hi_start = np.minimum(hi, shape - box)
+        hi_start = np.maximum(hi_start, lo_start)   # guard when box > bbox extent
+        start = np.array([int(rng.integers(lo_start[d], hi_start[d] + 1))
                           for d in range(out.ndim)])
         sl = tuple(slice(start[d], start[d] + box[d]) for d in range(out.ndim))
         out[sl] = 0 if rng.random() < 0.5 else 1   # drop / add (stays binary)
@@ -74,6 +88,119 @@ def fragment(mask, rng=None, n_cuts=(1, 2), slab_frac=(0.03, 0.08)):
     return out
 
 
+def rough_edges(mask, rng=None, density=(0.4, 0.8)):
+    """Jagged boundary erosion: strip a *random* subset of the outermost 1-voxel surface
+    shell (never deeper), so the edge looks serrated/rough instead of uniformly shrunk (as
+    ``morphological`` erosion would give) and never eats into the mask's interior. Mimics
+    dropped edge pixels from a segmentation model's low-confidence boundary.
+    """
+    rng = _rng(rng)
+    m = _bin(mask)
+    if m.sum() == 0:
+        return m
+    shell = m.astype(bool) & ~ndi.binary_erosion(m, iterations=1)
+    if not shell.any():
+        return m
+    keep_frac = 1.0 - rng.uniform(*density)   # fraction of the shell to strip
+    noise = rng.random(m.shape)
+    strip = shell & (noise >= keep_frac)
+    out = m.copy()
+    out[strip] = 0
+    return _bin(out)
+
+
+def edge_columns(mask, rng=None, n_notches=(3, 8), width=(1, 4), depth=(5, 15), slice_axis=2):
+    """Drop thin rectangular notches into the mask's boundary, per Z-slice (2D).
+
+    Mimics a common manual-annotation artifact: a short, straight strip a couple of pixels
+    wide is cut in from the object's edge (as opposed to ``rough_edges``' random single-voxel
+    speckling of the whole shell). Per slice along ``slice_axis``: finds the in-plane 1-voxel
+    boundary shell, picks a handful of boundary points as notch seeds, and erases a small
+    ``width``-by-``depth`` box centred on each seed (clipped to the slice).
+    """
+    rng = _rng(rng)
+    m = _bin(mask).astype(bool)
+    if m.sum() == 0:
+        return m.astype(np.uint8)
+    out = m.copy()
+    n_slices = m.shape[slice_axis]
+    for z in range(n_slices):
+        sl2d = tuple(slice(None) if a != slice_axis else z for a in range(m.ndim))
+        plane = out[sl2d]
+        if not plane.any() or rng.random() < 0.5:   # only touch a random subset of slices
+            continue
+        shell = plane & ~ndi.binary_erosion(plane, iterations=1)
+        seeds = np.argwhere(shell)
+        if seeds.shape[0] == 0:
+            continue
+        n = int(rng.integers(n_notches[0], n_notches[1] + 1))
+        h, w = plane.shape
+        for _ in range(n):
+            y, x = seeds[int(rng.integers(0, seeds.shape[0]))]
+            notch_w = int(rng.integers(width[0], width[1] + 1))
+            notch_d = int(rng.integers(depth[0], depth[1] + 1))
+            # orient the notch along a random axis of the 2D plane, centred on the seed
+            if rng.random() < 0.5:
+                dy, dx = notch_d, notch_w
+            else:
+                dy, dx = notch_w, notch_d
+            y0, y1 = max(y - dy // 2, 0), min(y - dy // 2 + dy, h)
+            x0, x1 = max(x - dx // 2, 0), min(x - dx // 2 + dx, w)
+            plane[y0:y1, x0:x1] = False
+        out[sl2d] = plane
+    return _bin(out)
+
+
+def structured_holes(mask, rng=None, n_holes=(1, 3), size_frac=(0.2, 0.5), smoothness=(1.5, 4.0),
+                     min_removed_frac=0.3, max_tries=6):
+    """Carve random organic-shaped holes out of the mask (not axis-aligned boxes).
+
+    Each hole is a low-frequency random field, Gaussian-smoothed then thresholded to an
+    ellipsoidal-ish blob. The carving box is centred on a randomly chosen foreground voxel
+    (not just anywhere in the bounding box, which can be empty space for non-convex
+    instances) so the blob is guaranteed to overlap real foreground; the threshold is chosen
+    (via a small retry loop) so the blob actually removes at least ``min_removed_frac`` of
+    the box's own foreground, so holes reliably show up instead of vanishing into a corner.
+    """
+    rng = _rng(rng)
+    out = _bin(mask)
+    coords = np.argwhere(out > 0)
+    if coords.shape[0] < 2:
+        return out
+    lo, hi = coords.min(0), coords.max(0)
+    extent = np.maximum(hi - lo + 1, 1)
+    shape = np.array(out.shape)
+    n = int(rng.integers(n_holes[0], n_holes[1] + 1))
+    for _ in range(n):
+        frac = rng.uniform(*size_frac)
+        box = np.clip((extent * frac).astype(int), 3, shape)
+
+        center = coords[int(rng.integers(0, coords.shape[0]))]
+        start = np.clip(center - box // 2, 0, shape - box)
+        sl = tuple(slice(start[d], start[d] + box[d]) for d in range(out.ndim))
+
+        region_fg = out[sl].astype(bool)
+        if not region_fg.any():
+            continue
+
+        field = rng.standard_normal(box)
+        sigma = rng.uniform(*smoothness)
+        field = ndi.gaussian_filter(field, sigma=sigma)
+        # pick the mildest threshold (largest blob) tried so far, and stop early once it
+        # removes enough of this box's own foreground -- guarantees a visible hole.
+        best_blob = None
+        for q in np.linspace(0.75, 0.35, max_tries):
+            blob = (field > np.quantile(field, q)) & region_fg
+            if best_blob is None or blob.sum() > best_blob.sum():
+                best_blob = blob
+            if blob.sum() >= min_removed_frac * region_fg.sum():
+                best_blob = blob
+                break
+
+        out[sl] = out[sl] & ~best_blob
+    return _bin(out)
+
+
 def affine_shift(mask, rng=None, max_shift_frac=0.1, max_angle=15.0):
     """Translate + rotate the mask relative to the volume (nearest-neighbour, order=0)."""
     rng = _rng(rng)
@@ -95,6 +222,9 @@ OPS = {
     "morphological": (morphological, 0.6),
     "drop_add_regions": (drop_add_regions, 0.5),
     "fragment": (fragment, 0.4),
+    "rough_edges": (rough_edges, 0.5),
+    "edge_columns": (edge_columns, 0.5),
+    "structured_holes": (structured_holes, 0.4),
     "affine_shift": (affine_shift, 0.4),
 }
 
