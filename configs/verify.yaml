@@ -34,6 +34,9 @@ corruption:
   morphological: 0.6
   drop_add_regions: 0.5
   fragment: 0.4
+  rough_edges: 0.5
+  edge_columns: 0.5
+  structured_holes: 0.4
   affine_shift: 0.4
 
 training:
