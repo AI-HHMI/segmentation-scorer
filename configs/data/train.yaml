@@ -10,10 +10,10 @@ volumes:
     label_key: "labels/seg"
     normalize: true  # Auto-normalize images to [0, 1] by dtype max (default: `true`)
 
-n_scales: 1  # single scale -> img/labels have L=1; UNet uses level_idx=0
+# scales are controllled by "resolution" (new miao-io v0.2.0): n_scales is now len(resolutions)
+resolutions: [[9.0, 9.0, 9.0]]
 output_axes: "lcxyz"    
 patch_size: [96, 96, 96] # [128, 128, 32] for non-isotropic volumes // [96, 96, 96] for isotropic
 bbox_mode: "relative" # "absolute" (world coords) or "relative" (relative to finest-level crop origin)
-isotropic: true # resample crops to isotropic voxel resolution via trilinear interpolation
 samples_per_epoch: 64
 cache_bytes: 1073741824
