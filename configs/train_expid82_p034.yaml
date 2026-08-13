@@ -1,0 +1,62 @@
+seed: 42
+
+data:
+  train_config: configs/data/expid82_dense_train.yaml
+  val_config: configs/data/expid82_dense_val.yaml
+  batch_size: 1
+  num_workers: 4
+  augment_flip: true
+  augment_contrast: true
+  instance:              # single-instance selection from the level-0 segmentation
+    min_voxels: 64
+    min_slices: 3
+  slice_drop:            # randomly blank Z-slices (missing masks orthogonal to quality)
+    drop_prob: 0.5
+    drop_frac: [0.1, 0.5]
+    min_kept: 2
+
+model:
+  # 34M-param scale-aware LICONN MAE: dim 512, 12 layers, levels (1,),
+  # scale_embed continuous_fourier -> needs pixel_size (threaded through from miao).
+  pretrained_hf: "ai-hhmi/muvit_mae_liconn_scaleaware_p034"
+  mask_total_stride: 16
+  mask_slice_axis: 2          # slice along Z (last spatial axis)
+  decoder_layers: 4
+  decoder_heads: 8
+  pool_heads: 8
+  score_hidden: 64
+  use_precision: true
+
+loss:                    # aligned with posetail's scorer config
+  margin: 0.25
+  precision_reg_weight: 0.15
+  score_reg_weight: 0.001
+
+corruption:              # applied to the single-instance binary mask
+  morphological: 0.6
+  drop_add_regions: 0.5
+  fragment: 0.4
+  rough_edges: 0.5
+  edge_columns: 0.5
+  structured_holes: 0.4
+  affine_shift: 0.4
+
+training:
+  learning_rate: 1.0e-4
+  weight_decay: 0.05
+  warmup_epochs: 2
+  max_epochs: 500
+  precision: "16-mixed"
+  # base results dir; each run gets its own subfolder holding wandb files + checkpoints +
+  # config.yaml. wandb on -> <output_dir>/wandb/run-<ts>-<id>/{checkpoints,config.yaml};
+  # wandb off -> <output_dir>/run-<ts>/{checkpoints,csv_logs,config.yaml}
+  output_dir: "/groups/karashchuk/home/karashchukl/results/segscorer/expid82_p034"
+  log_every_n_steps: 5
+  limit_train_batches: 1.0
+  limit_val_batches: 1.0
+
+wandb:
+  enabled: true
+  project: "segmentation-scorer"
+  mode: "online"
+  # dir defaults to <output_dir>/wandb; set here to override
