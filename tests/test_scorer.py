@@ -6,6 +6,7 @@ single-instance-mask triplet (with a slice-drop ``present`` mask) through ``scor
 flow to the trainable heads but NOT the frozen encoder.
 """
 
+import pytest
 import torch
 
 from segscorer.scorer import SegmentationScorer
@@ -97,3 +98,25 @@ def test_forward_inference():
         score, precision = model(img, None, mask)
     assert score.shape == (1,)
     assert precision.shape == (1,)
+
+
+def test_scale_aware_encoder_needs_pixel_size():
+    """A scale-aware encoder (as in the LICONN checkpoints) only works if ``pixel_size``
+    is threaded from the miao sample through to ``encoder``. Without the plumbing, muvit's
+    ContinuousFourierScaleEmbedding raises."""
+    model = SegmentationScorer(
+        pretrained_hf=None, encoder_kwargs={**ENC_KW, "scale_embed": "continuous_fourier"},
+        mask_total_stride=8, decoder_layers=2, decoder_heads=4, pool_heads=4,
+        score_hidden=32,
+    )
+    batch = _make_batch()
+    px = torch.full((B, 1, 3), 9.0)          # (B, L, ndim), one level
+
+    with pytest.raises(ValueError):          # no pixel_size -> muvit refuses
+        model.score_triplet(batch)
+
+    for side in ("good", "anchor"):
+        batch[side]["pixel_size"] = px
+    scores, precision, _ = model.score_triplet(batch)
+    assert scores.shape == (B, 3)
+    assert torch.isfinite(scores).all() and torch.isfinite(precision).all()

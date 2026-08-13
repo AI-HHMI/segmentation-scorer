@@ -71,11 +71,15 @@ class SegmentationScorer(nn.Module):
     # ---------------------------------------------------------------------------------
     # Volume encoding (frozen) -- split out so good+worse reuse the same features.
     # ---------------------------------------------------------------------------------
-    def encode_volume(self, img: torch.Tensor, bbox: torch.Tensor | None = None):
-        """img: ``(B, L, C, D, H, W)``; bbox: ``(B, L, 2, 3)`` or None.
+    def encode_volume(self, img: torch.Tensor, bbox: torch.Tensor | None = None,
+                      pixel_size: torch.Tensor | None = None):
+        """img: ``(B, L, C, D, H, W)``; bbox: ``(B, L, 2, 3)`` or None; pixel_size
+        ``(B, L, 3)`` or None -- required by scale-aware encoders (``scale_embed:
+        continuous*``), ignored by discrete ones. Passed through in the zarr's own unit,
+        exactly as miao emits it (matches muvit's own trainers).
         Returns (volume_tokens ``[B, N, D]``, coords ``[B, N, 3]``), no grad."""
         with torch.no_grad():
-            tokens, coords, _level_idx = self.encoder(img, bbox=bbox)
+            tokens, coords, _level_idx = self.encoder(img, bbox=bbox, pixel_size=pixel_size)
         return tokens, coords
 
     def score(self, volume_tokens, volume_coords, mask, present=None):
@@ -94,9 +98,9 @@ class SegmentationScorer(nn.Module):
             precision = torch.ones_like(scores)
         return scores, precision
 
-    def forward(self, img, bbox, mask, present=None):
+    def forward(self, img, bbox, mask, present=None, pixel_size=None):
         """Single-sample inference: returns (score ``[B]``, precision ``[B]``)."""
-        vt, vc = self.encode_volume(img, bbox)
+        vt, vc = self.encode_volume(img, bbox, pixel_size)
         return self.score(vt, vc, mask, present)
 
     def score_triplet(self, batch):
@@ -105,21 +109,22 @@ class SegmentationScorer(nn.Module):
 
         ``batch`` keys:
           good/worse/anchor: dicts. good & anchor carry ``img`` ``(B,L,C,D,H,W)`` + ``bbox``
-            ``(B,L,2,3)`` + ``mask`` ``(B,D,H,W)`` + ``present`` ``(B,S)``; worse carries
-            ``mask`` (+ shares good's volume and good's ``present``).
+            ``(B,L,2,3)`` + ``pixel_size`` ``(B,L,3)`` + ``mask`` ``(B,D,H,W)`` + ``present``
+            ``(B,S)``; worse carries ``mask`` (+ shares good's volume and good's ``present``).
           anchor_label: ``[B]`` in {+1, -1}.
 
         Returns scores, precision, labels each ``[B, 3]`` (columns good, worse, anchor).
         """
         good, worse, anchor = batch['good'], batch['worse'], batch['anchor']
 
-        vt, vc = self.encode_volume(good['img'], good.get('bbox'))
+        vt, vc = self.encode_volume(good['img'], good.get('bbox'), good.get('pixel_size'))
         good_s, good_p = self.score(vt, vc, good['mask'], good.get('present'))
         # worse shares good's volume AND good's slice-drop pattern (missingness is not a
         # good-vs-worse signal).
         worse_s, worse_p = self.score(vt, vc, worse['mask'], good.get('present'))
 
-        avt, avc = self.encode_volume(anchor['img'], anchor.get('bbox'))
+        avt, avc = self.encode_volume(anchor['img'], anchor.get('bbox'),
+                                      anchor.get('pixel_size'))
         anc_s, anc_p = self.score(avt, avc, anchor['mask'], anchor.get('present'))
 
         scores = torch.stack([good_s, worse_s, anc_s], dim=-1)       # (B, 3)

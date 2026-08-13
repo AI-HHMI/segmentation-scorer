@@ -114,6 +114,9 @@ class TripletDataset(Dataset):
             bbox = None
         elif bbox is not None:
             bbox = bbox.float()
+        # (L, 3) in output spatial order; scale-aware encoders need it. Augmentation only
+        # flips axes (never permutes them), so it survives augmentation unchanged.
+        pixel_size = s.get("pixel_size")
 
         good0 = torch.from_numpy(inst.astype(np.uint8))               # (X, Y, Z) 0/1
         worse0 = torch.from_numpy(
@@ -142,6 +145,9 @@ class TripletDataset(Dataset):
         if bbox_a is not None:
             good["bbox"] = bbox_a
             anchor["bbox"] = bbox_b
+        if pixel_size is not None:
+            good["pixel_size"] = pixel_size
+            anchor["pixel_size"] = pixel_size
         return {
             "good": good,
             "worse": {"mask": worse_mask, "present": present_gw},
