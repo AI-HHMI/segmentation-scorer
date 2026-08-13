@@ -26,6 +26,8 @@ def main():
     ap.add_argument("--devices", type=str, default="0",
                     help="GPU device id (e.g. 0), comma-separated ids (e.g. 0,1,2,3), "
                          "or -1 for all available GPUs")
+    ap.add_argument("--resume", type=str, default=None,
+                    help="checkpoint to resume from, e.g. <run_dir>/checkpoints/last.ckpt")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -101,11 +103,16 @@ def main():
     print(f"run_dir  = {run_dir}")
     print(f"run_name = {run_dir.name}")
 
+    # An "epoch" here is samples_per_epoch/batch_size steps -- ~64 steps, ~10s -- and a
+    # checkpoint is ~350MB, so checking every epoch would hammer the filesystem.
+    # every_n_epochs bounds both the write rate and how much work a resume loses.
+    # save_last="link" symlinks last.ckpt at the top-k file instead of copying it.
     callbacks = [
         ModelCheckpoint(dirpath=ckpt_dir, monitor="train/loss", mode="min",
                         save_top_k=3, auto_insert_metric_name=False,
                         filename="epoch{epoch}-step{step}-loss{train/loss:.3f}",
-                        save_on_train_epoch_end=True),
+                        save_on_train_epoch_end=True, save_last="link",
+                        every_n_epochs=training.get("checkpoint_every_n_epochs", 25)),
         LearningRateMonitor(logging_interval="step"),
     ]
 
@@ -114,7 +121,10 @@ def main():
         devices=devices,
         strategy="ddp_find_unused_parameters_true" if multi_gpu else "auto",
         max_epochs=training.get("max_epochs", 100),
-        precision=training.get("precision", "16-mixed"),
+        precision=training.get("precision", "32-true"),
+        # generous: only catches genuine spikes. train/grad_norm logs the pre-clip value,
+        # so the series tells you whether this wants tightening.
+        gradient_clip_val=training.get("gradient_clip_val", 20.0),
         limit_train_batches=training.get("limit_train_batches", 1.0),
         limit_val_batches=training.get("limit_val_batches", 1.0),
         log_every_n_steps=training.get("log_every_n_steps", 10),
@@ -123,7 +133,7 @@ def main():
         callbacks=callbacks,
     )
 
-    trainer.fit(model, datamodule=dm)
+    trainer.fit(model, datamodule=dm, ckpt_path=args.resume)
 
 
 if __name__ == "__main__":
