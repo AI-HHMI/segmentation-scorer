@@ -1,0 +1,20 @@
+# miao VolumeDataset config for the ExPID82-1 (LICONN) dense annotations -- held-out val slab.
+# Same volume and geometry as expid82_dense_train.yaml; only the y extent differs.
+# See that file for the sidecar / resolution / bounding_box rationale.
+volumes:
+  - name: "ExPID82-1 dense (val)"
+    path: "/groups/karashchuk/karashchuklab/segmentation-datasets/ExPID82-1_dense.zarr"
+    image_key: "raw"
+    label_key: "labels/seg_231030_agg_240123_dense"
+    zarr_version: "zarr3"
+    normalize: true
+    # raw/s0 voxels, (x, y, z) order. y 7800-9056; train stops at 7400, so no patch straddles.
+    bounding_box: [[288, 7360], [7800, 9056], [160, 1248]]
+
+# scales are controllled by "resolution" (new miao-io v0.2.0): n_scales is now len(resolutions)
+resolutions: [[9.0, 9.0, 9.0]]
+output_axes: "lcxyz"
+patch_size: [96, 96, 96]
+bbox_mode: "relative"
+samples_per_epoch: 16
+cache_bytes: 1073741824

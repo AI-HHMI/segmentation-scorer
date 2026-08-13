@@ -1,0 +1,30 @@
+# miao VolumeDataset config for the ExPID82-1 (LICONN) dense annotations -- train slab.
+#
+# Read through the metadata sidecar built by scripts/make_expid82_sidecar.py: the source
+# labels/seg_231030_agg_240123_dense group has no OME multiscales block, so miao cannot
+# open it directly. The sidecar symlinks raw + the dense arrays and supplies the metadata.
+#
+# Geometry matches the scale-aware muvit checkpoints (muvit_mae_liconn_scaleaware_p0*):
+# levels (1,) -> n_scales must be 1 -> a single entry in `resolutions`; their patch_size 8
+# and the scorer's mask_total_stride 16 both divide patch_size 96.
+volumes:
+  - name: "ExPID82-1 dense (train)"
+    path: "/groups/karashchuk/karashchuklab/segmentation-datasets/ExPID82-1_dense.zarr"
+    image_key: "raw"
+    label_key: "labels/seg_231030_agg_240123_dense"
+    zarr_version: "zarr3"
+    normalize: true  # uint8 raw -> [0, 1] by dtype max
+    # The dense annotation is a rectangular slab; outside it everything is 0, which
+    # _select_instance would read as background. Keep sampling strictly inside it.
+    # In IMAGE level-0 (raw/s0, 12/9/9 nm z/y/x) voxels, output_axes spatial order (x, y, z).
+    # Full slab is y 384-9056; y >= 7800 is held out for val (400-voxel / 3.6 um gap).
+    bounding_box: [[288, 7360], [384, 7400], [160, 1248]]
+
+# scales are controllled by "resolution" (new miao-io v0.2.0): n_scales is now len(resolutions)
+# 9 nm isotropic: raw reads s0 (12/9/9) upsampled in z, labels read s0 (24/18/18) upsampled.
+resolutions: [[9.0, 9.0, 9.0]]
+output_axes: "lcxyz"    # spatial order x,y,z -> z is last, matching SLICE_AXIS / mask_slice_axis 2
+patch_size: [96, 96, 96] # 0.864 um cube at 9 nm
+bbox_mode: "relative" # "absolute" (world coords) or "relative" (relative to finest-level crop origin)
+samples_per_epoch: 64
+cache_bytes: 1073741824
