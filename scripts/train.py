@@ -104,14 +104,15 @@ def main():
     print(f"run_name = {run_dir.name}")
 
     # An "epoch" here is samples_per_epoch/batch_size steps -- ~64 steps, ~10s -- and a
-    # checkpoint is ~350MB, so checking every epoch would hammer the filesystem.
-    # every_n_epochs bounds both the write rate and how much work a resume loses.
-    # save_last="link" symlinks last.ckpt at the top-k file instead of copying it.
+    # checkpoint is ~350MB, so saving every epoch would hammer the filesystem.
+    # every_n_epochs gates BOTH the top-k save and last.ckpt, so it bounds the write rate
+    # and how much work a resume loses. save_last is a real copy, not "link": a link only
+    # points at the last top-k file, which goes stale once train/loss stops setting records.
     callbacks = [
         ModelCheckpoint(dirpath=ckpt_dir, monitor="train/loss", mode="min",
                         save_top_k=3, auto_insert_metric_name=False,
                         filename="epoch{epoch}-step{step}-loss{train/loss:.3f}",
-                        save_on_train_epoch_end=True, save_last="link",
+                        save_on_train_epoch_end=True, save_last=True,
                         every_n_epochs=training.get("checkpoint_every_n_epochs", 25)),
         LearningRateMonitor(logging_interval="step"),
     ]
