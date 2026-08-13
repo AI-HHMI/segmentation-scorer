@@ -36,7 +36,7 @@ dependencies = [
     "tensorstore",
     "huggingface_hub",
     "scikit-learn",
-    "miao-io"
+    "miao-io>=0.2"
 ]
 
 [project.optional-dependencies]
@@ -88,7 +88,7 @@ segscorer = { path = ".", editable = true }
 torch = { version = "<3", index = "https://download.pytorch.org/whl/cu128" }
 torchvision = { version = "*", index = "https://download.pytorch.org/whl/cu128" }
 torchaudio = { version = "*", index = "https://download.pytorch.org/whl/cu128" }
-muvit = { path = "/groups/karashchuk/home/karashchukl/builds/mia-muvit", editable = true }
+muvit = { git = "ssh://git@github.com/AI-HHMI/mia-muvit.git", branch = "scale-aware" }
 
 [tool.pixi.environments]
 default = { solve-group = "default" }
