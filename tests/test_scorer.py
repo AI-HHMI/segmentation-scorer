@@ -11,6 +11,7 @@ import torch
 
 from segscorer.scorer import SegmentationScorer
 from segscorer.losses import TripletScorerLoss
+from segscorer.lightning_module import SegScorer, _MAX_CONSECUTIVE_NONFINITE
 from segscorer.mask_encoder import mask_to_input
 
 
@@ -98,6 +99,35 @@ def test_forward_inference():
         score, precision = model(img, None, mask)
     assert score.shape == (1,)
     assert precision.shape == (1,)
+
+
+def test_nonfinite_step_is_skipped_not_fatal():
+    """One NaN step must be skipped (return None -> no backward), not kill the job; a good
+    step resets the streak; a model that stays NaN still aborts eventually."""
+    module = SegScorer(model_cfg=dict(
+        pretrained_hf=None, encoder_kwargs=ENC_KW, mask_total_stride=8,
+        decoder_layers=2, decoder_heads=4, pool_heads=4, score_hidden=32))
+    batch = _make_batch()
+    good_score_triplet = module.model.score_triplet
+
+    def nan_score_triplet(_batch):
+        return (torch.full((B, 3), float("nan"), requires_grad=True),
+                torch.full((B, 3), 0.5),
+                torch.tensor([[1.0, -1.0, 1.0], [1.0, -1.0, -1.0]]))
+
+    module.model.score_triplet = nan_score_triplet
+    assert module.training_step(batch, 0) is None
+    assert module.validation_step(batch, 0) is None
+    assert module._nonfinite_streak == 2
+
+    module.model.score_triplet = good_score_triplet          # a good step clears the streak
+    assert torch.isfinite(module.training_step(batch, 0))
+    assert module._nonfinite_streak == 0
+
+    module.model.score_triplet = nan_score_triplet           # ... but a dead model still stops
+    with pytest.raises(ValueError):
+        for _ in range(_MAX_CONSECUTIVE_NONFINITE):
+            module.training_step(batch, 0)
 
 
 def test_scale_aware_encoder_needs_pixel_size():
