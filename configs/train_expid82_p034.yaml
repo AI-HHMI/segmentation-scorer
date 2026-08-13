@@ -46,7 +46,11 @@ training:
   weight_decay: 0.05
   warmup_epochs: 2
   max_epochs: 500
-  precision: "16-mixed"
+  # fp32: a NaN loss killed the 16-mixed run at step 14585 (epoch 227) and fp16 overflow is
+  # the likely source -- LayerNorm2d squares activations in a dtype that dies past |x|>256.
+  precision: "32-true"
+  gradient_clip_val: 20.0
+  checkpoint_every_n_epochs: 25
   # base results dir; each run gets its own subfolder holding wandb files + checkpoints +
   # config.yaml. wandb on -> <output_dir>/wandb/run-<ts>-<id>/{checkpoints,config.yaml};
   # wandb off -> <output_dir>/run-<ts>/{checkpoints,csv_logs,config.yaml}
