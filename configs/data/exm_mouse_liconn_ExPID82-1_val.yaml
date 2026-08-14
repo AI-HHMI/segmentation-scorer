@@ -21,6 +21,6 @@ resolutions: [[8, 8, 8]] # this is the size of one voxel in the specimen, not th
 #   sort: true              # sort drawn scales fine -> coarse
 output_axes: "lcxyz" # input will be automatically re-ordered to match this axes order (default: "xyz")
 patch_size: [96, 96, 96]
-bbox_mode: "absolute" # "absolute" (world coords) or "relative" (relative to finest-level crop origin)
-samples_per_epoch: 15
+bbox_mode: "relative" # "absolute" (world coords) or "relative" (relative to finest-level crop origin)
+samples_per_epoch: 16
 cache_bytes: 1073741824

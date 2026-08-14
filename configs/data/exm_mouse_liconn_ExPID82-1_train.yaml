@@ -12,7 +12,7 @@ volumes:
     # bounding_box: [[], [], []]
 
 # Desired output resolutions (one per scale), in output_axes spatial order — like patch_size.
-resolutions: [[8, 8, 8]] # this is the size of one voxel in the specimen, not the microscope! check metadata to see the expansion factor and the microscope resolutions.
+# resolutions: [[9, 9, 9]] # this is the size of one voxel in the specimen, not the microscope! check metadata to see the expansion factor and the microscope resolutions.
 # Alternatively, draw resolutions randomly per sample (set instead of `resolutions`):
 # resolution_sampling:
 #   strategy: log_uniform   # only option for now (pluggable)
@@ -21,6 +21,6 @@ resolutions: [[8, 8, 8]] # this is the size of one voxel in the specimen, not th
 #   sort: true              # sort drawn scales fine -> coarse
 output_axes: "lcxyz" # input will be automatically re-ordered to match this axes order (default: "xyz")
 patch_size: [96, 96, 96]
-bbox_mode: "absolute" # "absolute" (world coords) or "relative" (relative to finest-level crop origin)
+bbox_mode: "relative" # "absolute" (world coords) or "relative" (relative to finest-level crop origin)
 samples_per_epoch: 64
 cache_bytes: 1073741824
