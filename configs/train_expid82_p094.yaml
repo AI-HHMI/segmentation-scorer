@@ -31,6 +31,11 @@ loss:                    # aligned with posetail's scorer config
   margin: 0.25
   precision_reg_weight: 0.15
   score_reg_weight: 0.001
+  # same-label pull |s_close0 - s_close1| (good view A vs anchor view B), applied only to rows
+  # already ranked right in both views (selective, Xuan et al. 2020; as in tailcyclenet) --
+  # pulling on every row can collapse a fresh scorer to a constant score
+  same_label_pull_weight: 1.0
+  same_label_pull_selective: true
 
 corruption:              # applied to the single-instance binary mask
   morphological: 0.2
