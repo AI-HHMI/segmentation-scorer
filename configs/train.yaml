@@ -31,13 +31,14 @@ loss:                    # aligned with posetail's scorer config
   score_reg_weight: 0.001
 
 corruption:              # applied to the single-instance binary mask
-  morphological: 0.6
-  drop_add_regions: 0.5
-  fragment: 0.4
-  rough_edges: 0.5
-  edge_columns: 0.5
-  structured_holes: 0.4
-  affine_shift: 0.4
+  morphological: 0.2
+  drop_add_regions: 0.2
+  fragment: 0.1
+  rough_edges: 0.2
+  edge_columns: 0.2
+  structured_holes: 0.2
+  bite: 0.2
+  affine_shift: 0.2
 
 training:
   learning_rate: 1.0e-4
