@@ -9,7 +9,7 @@
 #   QUEUE=gpu_l4 NCPU=8 ./train_bsub.sh configs/train_expid82_p094.yaml
 
 cd "$(dirname "$0")" || exit 1
-source setup_env_vars.sh
+. ./setup_env_vars.sh
 
 cfg="${1:-configs/train.yaml}"
 queue="${QUEUE:-gpu_h100}"
