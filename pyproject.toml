@@ -36,7 +36,7 @@ dependencies = [
     "tensorstore",
     "huggingface_hub",
     "scikit-learn",
-    "miao-io>=0.2"
+    "miao-io>=0.4.3"
 ]
 
 [project.optional-dependencies]
