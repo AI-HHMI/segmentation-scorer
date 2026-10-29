@@ -30,7 +30,7 @@ def morphological(mask, rng=None, max_iter=3):
     return m.astype(np.uint8)
 
 
-def drop_add_regions(mask, rng=None, n_regions=(1, 3), size_frac=(0.08, 0.25), add_prob=0.5):
+def drop_add_regions(mask, rng=None, n_regions=(1, 4), size_frac=(0.08, 0.25), add_prob=0.5):
     """Remove chunks of the mask (false negatives) and/or add spurious blobs (false positives).
 
     Each region is a cube of side ``size_frac`` x the mask's largest bounding-box extent,
@@ -87,7 +87,7 @@ def fragment(mask, rng=None, n_cuts=(1, 2), slab_frac=(0.03, 0.08)):
     return out
 
 
-def rough_edges(mask, rng=None, density=(0.4, 0.8), shell_depth=3):
+def rough_edges(mask, rng=None, density=(0.3, 0.66), shell_depth=3):
     """Jagged boundary erosion: strip a *random* subset of the outermost ``shell_depth``-voxel
     surface shell (never deeper), so the edge looks serrated/rough instead of uniformly shrunk
     (as ``morphological`` erosion would give) and never eats further into the mask's interior.
@@ -200,8 +200,8 @@ def structured_holes(mask, rng=None, n_holes=(1, 3), size_frac=(0.2, 0.5), smoot
     return _bin(out)
 
 
-def bite(mask, rng=None, n_bites=(1, 2), radius_frac=(0.15, 0.4), offset_frac=(0.0, 0.6),
-         roughness=(0.0, 0.3), smoothness=3.0, keep_largest_prob=0.5):
+def bite(mask, rng=None, n_bites=(1, 2), radius_frac=(0.15, 0.51), offset_frac=(0.0, 0.6),
+         roughness=(0.0, 0.3), smoothness=3.0, keep_largest_prob=0.63):
     """Take a big rounded bite out of the object *from the outside* (missing chunk).
 
     Mimics a prediction that drops a whole region of the object -- e.g. a neurite whose end
@@ -274,14 +274,14 @@ def affine_shift(mask, rng=None, max_shift_frac=0.1, max_angle=15.0):
 
 # name -> (fn, default probability)
 OPS = {
-    "morphological": (morphological, 0.6),
-    "drop_add_regions": (drop_add_regions, 0.5),
-    "fragment": (fragment, 0.4),
-    "rough_edges": (rough_edges, 0.5),
-    "edge_columns": (edge_columns, 0.5),
-    "structured_holes": (structured_holes, 0.4),
-    "bite": (bite, 0.4),
-    "affine_shift": (affine_shift, 0.4),
+    "morphological": (morphological, 0.2),
+    "drop_add_regions": (drop_add_regions, 0.2),
+    "fragment": (fragment, 0.1),
+    "rough_edges": (rough_edges, 0.2),
+    "edge_columns": (edge_columns, 0.2),
+    "structured_holes": (structured_holes, 0.2),
+    "bite": (bite, 0.2),
+    "affine_shift": (affine_shift, 0.2),
 }
 
 
