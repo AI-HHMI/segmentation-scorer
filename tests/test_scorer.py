@@ -150,3 +150,27 @@ def test_scale_aware_encoder_needs_pixel_size():
     scores, precision, _ = model.score_triplet(batch)
     assert scores.shape == (B, 3)
     assert torch.isfinite(scores).all() and torch.isfinite(precision).all()
+
+
+def test_selective_pull_only_on_rows_ranked_right():
+    """The selective same-label pull acts only on rows whose distant member is already past
+    BOTH close members; on a hard row the close pair gets no pull gradient."""
+    # row 0: good=1.0, worse=-1.0, anchor(clean)=0.5 -> ranked right in both views (easy)
+    # row 1: good=1.0, worse=0.8,  anchor(clean)=0.2 -> worse beats the anchor (hard)
+    scores = torch.tensor([[1.0, -1.0, 0.5], [1.0, 0.8, 0.2]], requires_grad=True)
+    labels = torch.tensor([[1.0, -1.0, 1.0], [1.0, -1.0, 1.0]])
+    prec = torch.ones(2, 3)
+    sel = TripletScorerLoss(margin=5.0, precision_reg_weight=0.0, same_label_pull_selective=True)
+    sel(scores, prec, labels).backward()
+    g_sel = scores.grad.clone()
+    assert sel.loss_history["pull_frac"][-1] == 0.5
+    scores.grad = None
+    full = TripletScorerLoss(margin=5.0, precision_reg_weight=0.0)
+    full(scores, prec, labels).backward()
+    g_full = scores.grad.clone()
+    # easy row identical; hard row loses the pull term on its close pair
+    assert torch.allclose(g_sel[0], g_full[0])
+    assert not torch.allclose(g_sel[1], g_full[1])
+    # with no pull on row 1 only the ranking term acts, and dist_neg's min picks the clean view
+    # the distant member is most behind (good), so the anchor gets no gradient at all
+    assert g_sel[1, 2] == 0.0 and g_full[1, 2] != 0.0

@@ -31,8 +31,19 @@ class TripletScorerLoss(nn.Module):
     """
 
     def __init__(self, margin=0.5, precision_reg_weight=0.01, score_reg_weight=0.0,
-                 reduction='mean'):
+                 reduction='mean', same_label_pull_weight=1.0, same_label_pull_selective=False):
+        """``same_label_pull_weight`` scales ``|s_close0 - s_close1|``, the pull between the two
+        same-label members (1.0 = the ported algebra). The pull makes the distant member compete
+        against the *worse* of the two close views (hardest-positive mining); applied to every
+        row it can drive a fresh scorer to a constant score. ``same_label_pull_selective``
+        applies it only to rows already ranked right against both close members (Selectively
+        Contrastive triplets, Xuan et al., ECCV 2020), as adopted in tailcyclenet's scorer.
+        """
         super().__init__()
+        if float(same_label_pull_weight) < 0:
+            raise ValueError("same_label_pull_weight must be non-negative")
+        self.same_label_pull_weight = float(same_label_pull_weight)
+        self.same_label_pull_selective = bool(same_label_pull_selective)
         self.margin = margin
         self.precision_reg_weight = precision_reg_weight
         self.score_reg_weight = score_reg_weight
@@ -59,8 +70,15 @@ class TripletScorerLoss(nn.Module):
 
         # close pair should agree; distant should sit `margin` past it on the correct
         # side (example_type sign selects the direction: cleaner = higher score).
-        dist_pos = torch.abs(close_scores[..., 0] - close_scores[..., 1])
-        dist_neg = torch.min((distant_scores - close_scores) * example_type, dim=-1).values
+        pull = torch.abs(close_scores[..., 0] - close_scores[..., 1])
+        signed = (distant_scores - close_scores) * example_type     # <0 = ranked right
+        pull_gate = torch.ones_like(pull)
+        if self.same_label_pull_selective:
+            # no positive pull on a HARD row -- one whose distant member is not yet ranked
+            # past BOTH close members. The gate is detached; it only picks the rows.
+            pull_gate = (signed.max(dim=-1).values < 0).detach().to(pull.dtype)
+        dist_pos = self.same_label_pull_weight * pull * pull_gate
+        dist_neg = torch.min(signed, dim=-1).values
         triplet_losses = F.relu(dist_pos + dist_neg + self.margin)
 
         # downweight triplets where any member is uncertain (geometric mean of precisions)
@@ -95,6 +113,8 @@ class TripletScorerLoss(nn.Module):
             self.loss_history['score_good'].append(float(good_s.mean()))
             self.loss_history['score_worse'].append(float(worse_s.mean()))
             self.loss_history['mean_precision'].append(float(precisions.mean()))
+            self.loss_history['pull_frac'].append(float(pull_gate.mean()))
+            self.loss_history['same_label_gap'].append(float(pull.mean()))
 
         return total
 

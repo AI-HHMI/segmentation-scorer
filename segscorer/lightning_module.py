@@ -16,7 +16,7 @@ from .losses import TripletScorerLoss
 # metrics pulled from the loss history and logged each step
 _LOG_METRICS = [
     "triplet_loss", "precision_reg", "score_reg", "triplet_acc",
-    "score_gap", "score_good", "score_worse", "mean_precision",
+    "score_gap", "score_good", "score_worse", "mean_precision", "pull_frac", "same_label_gap",
 ]
 
 # A single non-finite step is skipped, not fatal (see `_skip_nonfinite`). This many in a
