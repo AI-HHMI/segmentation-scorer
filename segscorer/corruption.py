@@ -200,6 +200,62 @@ def structured_holes(mask, rng=None, n_holes=(1, 3), size_frac=(0.2, 0.5), smoot
     return _bin(out)
 
 
+def bite(mask, rng=None, n_bites=(1, 2), radius_frac=(0.15, 0.4), offset_frac=(0.0, 0.6),
+         roughness=(0.0, 0.3), smoothness=3.0, keep_largest_prob=0.5):
+    """Take a big rounded bite out of the object *from the outside* (missing chunk).
+
+    Mimics a prediction that drops a whole region of the object -- e.g. a neurite whose end
+    or one side belongs to another segment -- like biting into a donut: unlike
+    ``structured_holes`` (carved from the interior) the bite is centred on the surface,
+    pushed ``offset_frac`` x radius *outward* along the local normal, so it removes the
+    outside of the object first and only reaches the core when the radius is large. The bite
+    is a randomly stretched ellipsoid of radius ``radius_frac`` x the mask's largest extent,
+    its edge wobbled by smoothed noise of relative amplitude ``roughness``. With probability
+    ``keep_largest_prob`` only the largest connected piece survives, so a bite that severs a
+    thin neurite truncates it (the cut-off end belongs to "another segment") instead of
+    leaving it fragmented.
+    """
+    rng = _rng(rng)
+    out = _bin(mask).astype(bool)
+    if out.sum() < 2:
+        return out.astype(np.uint8)
+    shape = np.array(out.shape)
+    # outward normal field from a smoothed copy of the (original) mask
+    grads = np.gradient(ndi.gaussian_filter(out.astype(np.float32), 2.0))
+    n = int(rng.integers(n_bites[0], n_bites[1] + 1))
+    for _ in range(n):
+        surf = np.argwhere(out & ~ndi.binary_erosion(out))
+        if surf.shape[0] == 0:
+            break
+        coords = np.argwhere(out)
+        extent = float((coords.max(0) - coords.min(0) + 1).max())
+        r = max(rng.uniform(*radius_frac) * extent, 2.0)
+        p = surf[int(rng.integers(0, surf.shape[0]))]
+        nrm = -np.array([g[tuple(p)] for g in grads])
+        nrm = nrm / (np.linalg.norm(nrm) + 1e-8)
+        center = p + nrm * rng.uniform(*offset_frac) * r
+        axes = r * rng.uniform(0.7, 1.3, size=out.ndim)          # random stretch per axis
+        amp = rng.uniform(*roughness)
+        half = int(np.ceil(axes.max() * (1 + amp) + 1))
+        lo = np.clip(np.floor(center).astype(int) - half, 0, shape)
+        hi = np.clip(np.floor(center).astype(int) + half + 1, 0, shape)
+        if np.any(hi <= lo):
+            continue
+        sl = tuple(slice(lo[d], hi[d]) for d in range(out.ndim))
+        grid = np.meshgrid(*[np.arange(lo[d], hi[d]) for d in range(out.ndim)], indexing="ij")
+        dist = np.sqrt(sum(((grid[d] - center[d]) / axes[d]) ** 2 for d in range(out.ndim)))
+        if amp > 0:
+            noise = ndi.gaussian_filter(rng.standard_normal(dist.shape), smoothness)
+            noise /= noise.std() + 1e-8
+            dist = dist - amp * noise
+        out[sl] &= ~(dist < 1.0)
+    if out.any() and rng.random() < keep_largest_prob:
+        lab, nl = ndi.label(out)
+        if nl > 1:
+            out = lab == (np.argmax(np.bincount(lab.ravel())[1:]) + 1)
+    return out.astype(np.uint8)
+
+
 def affine_shift(mask, rng=None, max_shift_frac=0.1, max_angle=15.0):
     """Translate + rotate the mask relative to the volume (nearest-neighbour, order=0)."""
     rng = _rng(rng)
@@ -224,6 +280,7 @@ OPS = {
     "rough_edges": (rough_edges, 0.5),
     "edge_columns": (edge_columns, 0.5),
     "structured_holes": (structured_holes, 0.4),
+    "bite": (bite, 0.4),
     "affine_shift": (affine_shift, 0.4),
 }
 
