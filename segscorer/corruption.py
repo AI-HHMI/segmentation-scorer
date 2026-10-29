@@ -30,33 +30,32 @@ def morphological(mask, rng=None, max_iter=3):
     return m.astype(np.uint8)
 
 
-def drop_add_regions(mask, rng=None, n_regions=(1, 3), size_frac=(0.05, 0.2)):
+def drop_add_regions(mask, rng=None, n_regions=(1, 3), size_frac=(0.08, 0.25), add_prob=0.5):
     """Remove chunks of the mask (false negatives) and/or add spurious blobs (false positives).
 
-    Both kinds of box are anchored to the mask's own bounding box (padded by the box size),
-    so "added" boxes always land touching or overlapping existing foreground -- like a real
-    false-positive blob attached to the object -- rather than floating anywhere in the volume.
+    Each region is a cube of side ``size_frac`` x the mask's largest bounding-box extent,
+    centred on a random *surface* voxel of the current mask, so a drop always bites into the
+    object and an add always grows a blob attached to it. (Anchoring anywhere in the bbox
+    missed thin / non-convex objects, whose bbox is mostly empty space, and sizing by the
+    volume made 3D boxes vanishingly small -- most draws changed almost nothing.)
+    ``add_prob`` is the chance each region is an add rather than a drop.
     """
     rng = _rng(rng)
     out = _bin(mask)
     shape = np.array(out.shape)
-    coords = np.argwhere(out > 0)
-    if coords.shape[0] == 0:
-        lo, hi = np.zeros(out.ndim, dtype=int), shape - 1
-    else:
-        lo, hi = coords.min(0), coords.max(0)
     n = int(rng.integers(n_regions[0], n_regions[1] + 1))
     for _ in range(n):
-        frac = rng.uniform(*size_frac)
-        box = np.maximum((shape * frac).astype(int), 1)
-        # anchor the start so the box overlaps [lo - box, hi] -- i.e. touches the bbox
-        lo_start = np.maximum(lo - box, 0)
-        hi_start = np.minimum(hi, shape - box)
-        hi_start = np.maximum(hi_start, lo_start)   # guard when box > bbox extent
-        start = np.array([int(rng.integers(lo_start[d], hi_start[d] + 1))
-                          for d in range(out.ndim)])
-        sl = tuple(slice(start[d], start[d] + box[d]) for d in range(out.ndim))
-        out[sl] = 0 if rng.random() < 0.5 else 1   # drop / add (stays binary)
+        fg = out.astype(bool)
+        surf = np.argwhere(fg & ~ndi.binary_erosion(fg))
+        if surf.shape[0] == 0:
+            break
+        coords = np.argwhere(fg)
+        extent = int((coords.max(0) - coords.min(0) + 1).max())
+        side = max(int(round(rng.uniform(*size_frac) * extent)), 2)
+        center = surf[int(rng.integers(0, surf.shape[0]))]
+        start = np.clip(center - side // 2, 0, np.maximum(shape - side, 0))
+        sl = tuple(slice(start[d], start[d] + side) for d in range(out.ndim))
+        out[sl] = 1 if rng.random() < add_prob else 0   # add / drop (stays binary)
     return out
 
 
