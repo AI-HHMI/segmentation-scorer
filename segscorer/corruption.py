@@ -88,17 +88,17 @@ def fragment(mask, rng=None, n_cuts=(1, 2), slab_frac=(0.03, 0.08)):
     return out
 
 
-def rough_edges(mask, rng=None, density=(0.4, 0.8)):
-    """Jagged boundary erosion: strip a *random* subset of the outermost 1-voxel surface
-    shell (never deeper), so the edge looks serrated/rough instead of uniformly shrunk (as
-    ``morphological`` erosion would give) and never eats into the mask's interior. Mimics
-    dropped edge pixels from a segmentation model's low-confidence boundary.
+def rough_edges(mask, rng=None, density=(0.4, 0.8), shell_depth=3):
+    """Jagged boundary erosion: strip a *random* subset of the outermost ``shell_depth``-voxel
+    surface shell (never deeper), so the edge looks serrated/rough instead of uniformly shrunk
+    (as ``morphological`` erosion would give) and never eats further into the mask's interior.
+    Mimics dropped edge pixels from a segmentation model's low-confidence boundary.
     """
     rng = _rng(rng)
     m = _bin(mask)
     if m.sum() == 0:
         return m
-    shell = m.astype(bool) & ~ndi.binary_erosion(m, iterations=1)
+    shell = m.astype(bool) & ~ndi.binary_erosion(m, iterations=max(int(shell_depth), 1))
     if not shell.any():
         return m
     keep_frac = 1.0 - rng.uniform(*density)   # fraction of the shell to strip
