@@ -1,8 +1,8 @@
 seed: 42
 
 data:
-  train_config: configs/data/train.yaml
-  val_config: configs/data/val.yaml
+  train_config: configs/data/exm_mouse_liconn_ExPID82-1_train.yaml
+  val_config: configs/data/exm_mouse_liconn_ExPID82-1_val.yaml
   batch_size: 1
   num_workers: 4
   augment_flip: true
