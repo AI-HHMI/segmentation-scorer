@@ -19,13 +19,19 @@ def test_merge_neighbor_adds_whole_touching_neighbour_only():
     out = merge_neighbor(lab == 1, rng=np.random.default_rng(0), label=lab, inst=1)
     assert out[lab == 1].all() and out[lab == 2].all()     # union with the touching rod
     assert not out[lab == 3].any()                          # never the far blob
-    assert out.sum() == (lab == 1).sum() + (lab == 2).sum()
+    assert (out.astype(bool) & (lab == 0)).sum() < 40          # at most a small bridge
 
 
-def test_merge_neighbor_bridges_thin_gap_and_noop_without_neighbour():
-    lab = _two_rods(gap=2)
-    out = merge_neighbor(lab == 1, rng=np.random.default_rng(0), label=lab, inst=1)
-    assert out[lab == 2].all()
+def test_merge_neighbor_bridges_gap_into_one_object_and_noop_without_neighbour():
+    lab = _two_rods(gap=4)
+    for seed in range(5):
+        out = merge_neighbor(lab == 1, rng=np.random.default_rng(seed), label=lab, inst=1).astype(bool)
+        assert out[lab == 2].all() and not out[lab == 3].any()
+        assert ndi.label(out)[1] == 1                            # bridged: one connected object
+        bridge = out & (lab == 0)
+        assert bridge.any()
+        zs = np.where(bridge.any(axis=(0, 1)))[0]
+        assert zs.max() - zs.min() + 1 <= 17                     # local (<= ball of r 8), not the whole 28-long gap
     alone = np.zeros_like(lab); alone[5:9, 5:9, 5:9] = 7
     same = merge_neighbor(alone == 7, rng=np.random.default_rng(0), label=alone, inst=7)
     assert np.array_equal(same, (alone == 7).astype(np.uint8))
@@ -60,3 +66,20 @@ def test_corrupt_old_configs_unchanged_signature():
     lab = _two_rods()
     out = corrupt((lab == 1).astype(np.uint8), {"morphological": 1.0}, np.random.default_rng(0))
     assert out.dtype == np.uint8 and out.shape == lab.shape
+
+
+def test_select_instance_size_balanced_and_returns_id():
+    from segscorer.data import _select_instance
+    lab = np.zeros((48, 48, 48), np.int64)
+    lab[:, :, :24] = 1                                  # one big instance
+    for i in range(20):                                 # 20 small ones
+        x, y = 4 + (i % 5) * 9, 4 + (i // 5) * 9
+        lab[x:x + 4, y:y + 4, 30:36] = 10 + i
+    rng = np.random.default_rng(0)
+    big_uniform = np.mean([_select_instance(lab, rng, 64, 3, return_id=True)[1] == 1 for _ in range(400)])
+    big_balanced = np.mean([_select_instance(lab, rng, 64, 3, size_balanced=True, return_id=True)[1] == 1
+                            for _ in range(400)])
+    assert big_uniform < 0.15 and 0.35 < big_balanced < 0.65
+    m, i = _select_instance(lab, rng, 64, 3, return_id=True)
+    assert np.array_equal(m, lab == i)
+    assert _select_instance(lab, rng, 64, 3).dtype == bool   # old call signature unchanged

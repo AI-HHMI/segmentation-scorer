@@ -280,35 +280,55 @@ def affine_shift(mask, rng=None, max_shift_frac=0.1, max_angle=15.0):
     return _bin(out)
 
 
-def merge_neighbor(mask, rng=None, label=None, inst=None, n_neighbors=(1, 2), gap=3):
+def merge_neighbor(mask, rng=None, label=None, inst=None, n_neighbors=(1, 2), gap=10,
+                   bridge_radius=(3.0, 8.0), max_size_ratio=10.0):
     """Merge the mask with 1-2 real neighbouring instances from the label map (merge error).
 
-    Neighbours are the labels touching the mask (within ``gap`` voxels if none touch directly,
-    so objects separated by a thin unlabelled membrane gap still count), drawn with
-    probability proportional to their contact area -- an agglomeration merges what it shares
-    the most boundary with. Each chosen neighbour is added whole (its part inside the patch).
-    Returns the mask unchanged if there is no label map or no neighbour.
+    Candidates are labels within ``gap`` voxels of the mask (the dense labels leave the
+    membrane / extracellular space unlabelled, typically 1-6 voxels wide at 9 nm, so "touching"
+    rarely means adjacent voxels). They are drawn with probability proportional to their
+    contact area (voxels within ~2 of their closest approach), preferring neighbours at most
+    ``max_size_ratio`` x the mask's size so the merged mask is not almost entirely someone
+    else. Each chosen neighbour is added whole (its part inside the patch) **plus a bridge**
+    filling the unlabelled gap where they come closest: the background voxels on near-shortest
+    paths between the two (``d_mask + d_nbr <= sep + 2``) within ``bridge_radius`` of the
+    closest-approach point -- so the merged mask is one connected object, as a real merge
+    through a hole in the membrane would be. Returns the mask unchanged without a label map or
+    a neighbour.
     """
     rng = _rng(rng)
     out = _bin(mask).astype(bool)
     if label is None or not out.any():
         return out.astype(np.uint8)
     label = np.asarray(label)
-    excl = {0} if inst is None else {0, int(inst)}
-    ids, area = np.array([], dtype=label.dtype), np.array([])
-    for it in range(1, gap + 1):
-        ring = ndi.binary_dilation(out, iterations=it) & ~out
-        ids, area = np.unique(label[ring], return_counts=True)
-        keep = np.array([int(i) not in excl for i in ids], dtype=bool)
-        ids, area = ids[keep], area[keep]
-        if ids.size:
-            break
+    d_mask = ndi.distance_transform_edt(~out)
+    near = (d_mask <= gap) & (label > 0) & ~out
+    if inst is not None:
+        near &= label != inst
+    ids = np.unique(label[near])
     if ids.size == 0:
         return out.astype(np.uint8)
+    dmin = np.asarray(ndi.minimum(d_mask, label, ids))
+    contact = np.array([((label == i) & (d_mask <= m + 2)).sum() for i, m in zip(ids, dmin)], float)
+    size = np.asarray(ndi.sum(np.ones_like(label), label, ids))
+    ok = size <= max_size_ratio * out.sum()
+    if ok.any():
+        ids, dmin, contact = ids[ok], dmin[ok], contact[ok]
     k = min(int(rng.integers(n_neighbors[0], n_neighbors[1] + 1)), ids.size)
-    chosen = rng.choice(ids, size=k, replace=False, p=area / area.sum())
-    out |= np.isin(label, chosen)
-    return out.astype(np.uint8)
+    pick = rng.choice(ids.size, size=k, replace=False, p=contact / contact.sum())
+    merged = out.copy()
+    for j in pick:
+        nbr = label == ids[j]
+        d_nbr = ndi.distance_transform_edt(~nbr)
+        path = d_mask + d_nbr
+        sep = float(dmin[j])
+        ctr = np.unravel_index(np.argmin(np.where(label == 0, path, np.inf)), label.shape)
+        r = rng.uniform(*bridge_radius)
+        grid = np.ogrid[tuple(slice(0, n) for n in label.shape)]
+        ball = sum((g - c) ** 2 for g, c in zip(grid, ctr)) <= r * r
+        bridge = (label == 0) & (path <= sep + 2.0) & ball
+        merged |= nbr | bridge
+    return merged.astype(np.uint8)
 
 
 def split_instance(mask, rng=None, label=None, inst=None, keep_frac=(0.25, 0.75), wobble=(0.0, 0.25),
