@@ -1,0 +1,62 @@
+import numpy as np
+from scipy import ndimage as ndi
+
+from segscorer.corruption import corrupt, merge_neighbor, split_instance, OPS, LABEL_OPS
+
+
+def _two_rods(gap=0):
+    """label map with two parallel rods (ids 1, 2), touching (gap=0) or `gap` voxels apart,
+    plus a far-away blob (id 3) that must never be merged."""
+    lab = np.zeros((32, 32, 32), np.int64)
+    lab[10:14, 10:14, 2:30] = 1
+    lab[14 + gap:18 + gap, 10:14, 2:30] = 2
+    lab[26:30, 26:30, 2:6] = 3
+    return lab
+
+
+def test_merge_neighbor_adds_whole_touching_neighbour_only():
+    lab = _two_rods()
+    out = merge_neighbor(lab == 1, rng=np.random.default_rng(0), label=lab, inst=1)
+    assert out[lab == 1].all() and out[lab == 2].all()     # union with the touching rod
+    assert not out[lab == 3].any()                          # never the far blob
+    assert out.sum() == (lab == 1).sum() + (lab == 2).sum()
+
+
+def test_merge_neighbor_bridges_thin_gap_and_noop_without_neighbour():
+    lab = _two_rods(gap=2)
+    out = merge_neighbor(lab == 1, rng=np.random.default_rng(0), label=lab, inst=1)
+    assert out[lab == 2].all()
+    alone = np.zeros_like(lab); alone[5:9, 5:9, 5:9] = 7
+    same = merge_neighbor(alone == 7, rng=np.random.default_rng(0), label=alone, inst=7)
+    assert np.array_equal(same, (alone == 7).astype(np.uint8))
+    assert np.array_equal(merge_neighbor(lab == 1, label=None), (lab == 1).astype(np.uint8))
+
+
+def test_split_instance_keeps_one_side_through_the_body():
+    lab = _two_rods()
+    m = lab == 1
+    for seed in range(10):
+        out = split_instance(m, rng=np.random.default_rng(seed)).astype(bool)
+        assert out.sum() < m.sum() and (out & ~m).sum() == 0          # strict subset
+        assert 0.05 <= out.sum() / m.sum() <= 0.95
+        zs = np.where(out.any(axis=(0, 1)))[0]
+        assert zs.max() - zs.min() + 1 < 28                           # cut across the long (z) axis
+
+
+def test_corrupt_always_changes_mask_and_label_ops_need_label():
+    lab = _two_rods()
+    m = (lab == 1).astype(np.uint8)
+    only_label = {n: (0.5 if n in LABEL_OPS else 0.0) for n in OPS}
+    for seed in range(20):
+        rng = np.random.default_rng(seed)
+        out = corrupt(m, only_label, rng, label=lab, inst=1)
+        assert not np.array_equal(out, m)
+    # without a label map the label ops are skipped and a shape op is forced instead
+    out = corrupt(m, only_label, np.random.default_rng(0))
+    assert not np.array_equal(out, m) and not out[lab == 2].any()
+
+
+def test_corrupt_old_configs_unchanged_signature():
+    lab = _two_rods()
+    out = corrupt((lab == 1).astype(np.uint8), {"morphological": 1.0}, np.random.default_rng(0))
+    assert out.dtype == np.uint8 and out.shape == lab.shape

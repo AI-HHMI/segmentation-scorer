@@ -4,6 +4,14 @@ Each op takes and returns a **binary** ``numpy`` mask (values in {0, 1}, tuned f
 ``(D, H, W)``). ``corrupt`` applies a gated random subset, forcing at least one op so the
 "worse" member is always degraded relative to "good". Mirrors posetail's ``PointCorruptor``
 (per-item random, >=1 forced).
+
+Two ops are *label-aware* and simulate the errors a real segmentation makes, so the cue has to
+come from the image rather than from the mask's shape: ``merge_neighbor`` unions the mask with
+real adjacent instances from the label map (a true merge -- the joint runs along a real
+membrane), and ``split_instance`` cuts the instance through its own body and keeps one side (a
+true split -- the cut runs through cytoplasm, which is what tells it apart from a real object
+end). They need the label map + the instance id (``corrupt(..., label=, inst=)``) and are
+skipped when those are not given.
 """
 
 import numpy as np
@@ -272,7 +280,84 @@ def affine_shift(mask, rng=None, max_shift_frac=0.1, max_angle=15.0):
     return _bin(out)
 
 
-# name -> (fn, default probability)
+def merge_neighbor(mask, rng=None, label=None, inst=None, n_neighbors=(1, 2), gap=3):
+    """Merge the mask with 1-2 real neighbouring instances from the label map (merge error).
+
+    Neighbours are the labels touching the mask (within ``gap`` voxels if none touch directly,
+    so objects separated by a thin unlabelled membrane gap still count), drawn with
+    probability proportional to their contact area -- an agglomeration merges what it shares
+    the most boundary with. Each chosen neighbour is added whole (its part inside the patch).
+    Returns the mask unchanged if there is no label map or no neighbour.
+    """
+    rng = _rng(rng)
+    out = _bin(mask).astype(bool)
+    if label is None or not out.any():
+        return out.astype(np.uint8)
+    label = np.asarray(label)
+    excl = {0} if inst is None else {0, int(inst)}
+    ids, area = np.array([], dtype=label.dtype), np.array([])
+    for it in range(1, gap + 1):
+        ring = ndi.binary_dilation(out, iterations=it) & ~out
+        ids, area = np.unique(label[ring], return_counts=True)
+        keep = np.array([int(i) not in excl for i in ids], dtype=bool)
+        ids, area = ids[keep], area[keep]
+        if ids.size:
+            break
+    if ids.size == 0:
+        return out.astype(np.uint8)
+    k = min(int(rng.integers(n_neighbors[0], n_neighbors[1] + 1)), ids.size)
+    chosen = rng.choice(ids, size=k, replace=False, p=area / area.sum())
+    out |= np.isin(label, chosen)
+    return out.astype(np.uint8)
+
+
+def split_instance(mask, rng=None, label=None, inst=None, keep_frac=(0.25, 0.75), wobble=(0.0, 0.25),
+                   smoothness=4.0, keep_largest_prob=0.5, max_tries=6):
+    """Cut the instance through its own body and keep one side (split error).
+
+    The cut is a plane perpendicular to the instance's principal axis, placed at a random
+    quantile ``keep_frac`` of the voxels along that axis and made wavy by smoothed noise of
+    relative amplitude ``wobble`` (agglomeration splits follow supervoxel faces, not flat
+    planes). One side is kept; with ``keep_largest_prob`` only its largest connected piece.
+    The cut always runs through the mask's interior, so the kept piece ends where the image
+    shows the object continuing -- unlike a genuine small object, whose end is a membrane.
+    Instances that cannot be cut into a 5%..95% split are returned unchanged.
+    """
+    rng = _rng(rng)
+    out = _bin(mask).astype(bool)
+    coords = np.argwhere(out)
+    if coords.shape[0] < 8:
+        return out.astype(np.uint8)
+    ctr = coords.mean(0)
+    _, _, vt = np.linalg.svd(coords - ctr, full_matrices=False)
+    axis = vt[0]
+    for _ in range(max_tries):
+        a = axis + rng.normal(0, 0.15, size=axis.shape)           # jitter the cut orientation
+        a /= np.linalg.norm(a) + 1e-8
+        proj = (coords - ctr) @ a
+        span = proj.max() - proj.min() + 1e-6
+        noise = ndi.gaussian_filter(rng.standard_normal(out.shape), smoothness)
+        noise = noise / (noise.std() + 1e-8) * rng.uniform(*wobble) * span
+        val = proj + noise[tuple(coords.T)]
+        thr = np.quantile(val, rng.uniform(*keep_frac))
+        side = val < thr if rng.random() < 0.5 else val >= thr
+        kept = np.zeros_like(out)
+        kept[tuple(coords[side].T)] = True
+        if kept.any() and rng.random() < keep_largest_prob:
+            lab, nl = ndi.label(kept)
+            if nl > 1:
+                kept = lab == (np.argmax(np.bincount(lab.ravel())[1:]) + 1)
+        frac = kept.sum() / coords.shape[0]
+        if 0.05 <= frac <= 0.95:
+            return kept.astype(np.uint8)
+    return out.astype(np.uint8)
+
+
+# ops that need the label map + instance id (skipped without them)
+LABEL_OPS = {"merge_neighbor", "split_instance"}
+
+# name -> (fn, default probability). The label-aware ops default to 0 so configs written
+# before they existed keep training exactly as before.
 OPS = {
     "morphological": (morphological, 0.2),
     "drop_add_regions": (drop_add_regions, 0.2),
@@ -282,25 +367,39 @@ OPS = {
     "structured_holes": (structured_holes, 0.2),
     "bite": (bite, 0.2),
     "affine_shift": (affine_shift, 0.2),
+    "merge_neighbor": (merge_neighbor, 0.0),
+    "split_instance": (split_instance, 0.0),
 }
 
 
-def corrupt(mask, cfg=None, rng=None):
+def corrupt(mask, cfg=None, rng=None, label=None, inst=None):
     """Apply a gated random subset of corruption ops (>=1 forced) to a binary mask.
 
-    ``cfg`` maps op-name -> probability (missing keys use the op's default). Returns a new
+    ``cfg`` maps op-name -> probability (missing keys use the op's default). ``label`` (the
+    patch's instance label map, same shape as ``mask``) and ``inst`` (the mask's id in it)
+    enable the label-aware ops; without them those ops are skipped. If no op changed the mask
+    (none drawn, or the drawn ones were no-ops, e.g. a merge with no neighbour), one op with a
+    non-zero probability is forced, so "worse" always differs from "good". Returns a new
     corrupted binary (0/1) array.
     """
     rng = _rng(rng)
     cfg = cfg or {}
-    out = _bin(mask)
-    applied = []
-    for name, (fn, default_p) in OPS.items():
-        p = float(cfg.get(name, default_p))
+    src = _bin(mask)
+    have_label = label is not None
+
+    def run(name, m):
+        fn = OPS[name][0]
+        return fn(m, rng=rng, label=label, inst=inst) if name in LABEL_OPS else fn(m, rng=rng)
+
+    probs = {n: float(cfg.get(n, p)) for n, (_, p) in OPS.items()
+             if have_label or n not in LABEL_OPS}
+    out = src
+    for name, p in probs.items():
         if rng.random() < p:
-            out = fn(out, rng=rng)
-            applied.append(name)
-    if not applied:  # force at least one op
-        name = rng.choice(list(OPS.keys()))
-        out = OPS[name][0](out, rng=rng)
+            out = run(name, out)
+    pool = [n for n, p in probs.items() if p > 0] or [n for n in OPS if n not in LABEL_OPS]
+    for _ in range(8):                      # force a change (>=1 effective op)
+        if not np.array_equal(_bin(out), src):
+            break
+        out = run(str(rng.choice(pool)), src)
     return _bin(out)
