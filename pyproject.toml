@@ -82,6 +82,7 @@ nbconvert = "*"
 ipython = "*"
 ipywidgets = "*"
 ipympl = "*"
+cython = "*"          # build dep of funlib.evaluate, which its setup.py imports without declaring
 
 [tool.pixi.pypi-dependencies]
 segscorer = { path = ".", editable = true }
@@ -89,6 +90,11 @@ torch = { version = "<3", index = "https://download.pytorch.org/whl/cu128" }
 torchvision = { version = "*", index = "https://download.pytorch.org/whl/cu128" }
 torchaudio = { version = "*", index = "https://download.pytorch.org/whl/cu128" }
 muvit = { git = "ssh://git@github.com/AI-HHMI/mia-muvit.git", branch = "scale-aware" }
+# rand_voi for VOI / ARAND against GT (same scorer as lsd_neuron_segmentation's sweep_mws_vs_gt)
+"funlib.evaluate" = { git = "https://github.com/funkelab/funlib.evaluate", rev = "d2852b355910ee8081d0f6edc787c80cb94db909" }
+
+[tool.pixi.pypi-options]
+no-build-isolation = ["funlib-evaluate"]
 
 [tool.pixi.environments]
 default = { solve-group = "default" }
