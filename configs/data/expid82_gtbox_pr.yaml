@@ -1,0 +1,18 @@
+# miao sequential 96^3 grid lying entirely inside John Walsh's manual-GT box in ExPID82-1 crop-002
+# (raw-s0 xyz voxels), 9 nm -- the proofread dense labels on it. The gt / pr configs give the
+# same 168 patches, used by GTBoxEval to score both label sets on identical crops.
+volumes:
+  - name: "ExPID82-1 crop-002 GT box (pr)"
+    path: "/groups/miaai/miaai/lmd-v0.0.1/data/exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr"
+    image_key: "raw"
+    label_key: "labels/proofread-cell-agglom-dense-v20240123"
+    zarr_version: "zarr3"
+    normalize: true
+    bounding_box: [[3356, 3942], [4984, 5292], [426, 790]]
+resolutions: [[9.0, 9.0, 9.0]]
+output_axes: "lcxyz"
+patch_size: [96, 96, 96]
+bbox_mode: "relative"
+sampling: "sequential"
+overlap: 0
+cache_bytes: 1073741824

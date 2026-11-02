@@ -18,6 +18,7 @@ from lightning.pytorch.loggers import WandbLogger, CSVLogger
 from segscorer.config import load_config
 from segscorer.data import SegScorerDataModule
 from segscorer.lightning_module import SegScorer
+from segscorer.gt_eval import GTBoxEval
 
 
 def main():
@@ -116,6 +117,12 @@ def main():
                         every_n_epochs=training.get("checkpoint_every_n_epochs", 25)),
         LearningRateMonitor(logging_interval="step"),
     ]
+    gt_eval = cfg.get("gt_eval") or {}
+    if gt_eval.get("enabled", False):
+        callbacks.append(GTBoxEval(gt_eval["gt_config"], gt_eval["pr_config"],
+                                   every_n_epochs=gt_eval.get("every_n_epochs", 50),
+                                   canary_ids=gt_eval.get("canary_ids", ()),
+                                   flag_thresh=gt_eval.get("flag_thresh", -0.5)))
 
     trainer = pl.Trainer(
         accelerator="gpu",
