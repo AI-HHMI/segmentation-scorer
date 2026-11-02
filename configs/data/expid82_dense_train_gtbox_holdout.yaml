@@ -1,0 +1,31 @@
+# miao VolumeDataset config for ExPID82-1 crop-002 dense labels -- train slab with the manual-GT
+# box held out. Same volume and geometry as expid82_dense_train.yaml, but the y-slab containing
+# John Walsh's manual-GT box (labels/manual_gt-cell-agglom-JJ-paintera; raw-s0 y 4984-5292,
+# x 3356-3942, z 426-790) is excluded, so evaluating the scorer on that box (GTBoxEval) is
+# held-out. miao takes one box per volume entry, so the slab is cut out by splitting the train
+# region into two entries; patches lie fully inside their entry's box, so none overlaps the slab.
+# bounding_box: IMAGE level-0 (raw/s0) voxels, (x, y, z). val (y >= 7400) is unchanged.
+volumes:
+  - name: "ExPID82-1 dense (train, y < GT box)"
+    path: "/groups/miaai/miaai/lmd-v0.0.1/data/exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr"
+    image_key: "raw"
+    label_key: "labels/proofread-cell-agglom-dense-v20240123"
+    zarr_version: "zarr3"
+    normalize: true
+    bounding_box: [[16, 6947], [0, 4984], [16, 1050]]
+  - name: "ExPID82-1 dense (train, y > GT box)"
+    path: "/groups/miaai/miaai/lmd-v0.0.1/data/exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr"
+    image_key: "raw"
+    label_key: "labels/proofread-cell-agglom-dense-v20240123"
+    zarr_version: "zarr3"
+    normalize: true
+    bounding_box: [[16, 6947], [5292, 7000], [16, 1050]]
+
+# two entries: draw them in proportion to their size, as one region would be (default 0 = equal)
+size_weighting_exponent: 1.0
+resolutions: [[9.0, 9.0, 9.0]]
+output_axes: "lcxyz"
+patch_size: [96, 96, 96]
+bbox_mode: "relative"
+samples_per_epoch: 64
+cache_bytes: 1073741824
