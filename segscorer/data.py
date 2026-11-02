@@ -29,35 +29,50 @@ from .augmentation import augment, flip_label
 SLICE_AXIS = 2
 
 
-def _select_instance(label0, rng, min_voxels, min_slices):
+def _select_instance(label0, rng, min_voxels, min_slices, size_balanced=False,
+                     return_id=False, bin_width=0.5):
     """Pick a random instance from a level-0 label map ``(X, Y, Z)`` whose mask has >=
     ``min_voxels`` voxels and spans >= ``min_slices`` Z-slices. Falls back to the largest
-    instance if none qualify; returns a bool mask ``(X, Y, Z)`` or None if no foreground.
+    instance if none qualify; returns a bool mask ``(X, Y, Z)`` or None if no foreground
+    (``(mask, id)`` / ``(None, None)`` with ``return_id``).
+
+    ``size_balanced``: instead of uniform over qualifying instances, bin them by
+    log10(voxels in the patch) (``bin_width`` decades), pick a non-empty bin uniformly and then
+    an instance in it -- so small complete objects (boutons, spine heads, compact bodies) are
+    seen as "good" about as often as large processes, rather than only in proportion to their
+    count.
     """
     counts = np.bincount(label0.ravel())
     if counts.size <= 1 or counts[1:].sum() == 0:
-        return None                                   # only background
+        return (None, None) if return_id else None      # only background
     ids = np.nonzero(counts >= min_voxels)[0]
     ids = ids[ids > 0]
     other_axes = tuple(a for a in range(label0.ndim) if a != SLICE_AXIS)
     qualifying = [int(i) for i in ids
                   if (label0 == i).any(axis=other_axes).sum() >= min_slices]
     if qualifying:
-        chosen = int(rng.choice(qualifying))
+        if size_balanced:
+            bins = np.floor(np.log10(counts[qualifying]) / bin_width).astype(int)
+            b = rng.choice(np.unique(bins))
+            chosen = int(rng.choice(np.asarray(qualifying)[bins == b]))
+        else:
+            chosen = int(rng.choice(qualifying))
     elif ids.size:
         chosen = int(ids[np.argmax(counts[ids])])     # largest of the min_voxels ones
     else:
         fg = counts.copy(); fg[0] = 0
         chosen = int(fg.argmax())                     # largest instance overall
-    return label0 == chosen
+    return (label0 == chosen, chosen) if return_id else label0 == chosen
 
 
 class TripletDataset(Dataset):
     def __init__(self, base: Dataset, corruption_cfg: dict | None = None,
                  augment_flip: bool = True, augment_contrast: bool = True,
                  min_voxels: int = 64, min_slices: int = 3, max_retries: int = 8,
-                 drop_prob: float = 0.5, drop_frac=(0.1, 0.5), min_kept: int = 2):
+                 drop_prob: float = 0.5, drop_frac=(0.1, 0.5), min_kept: int = 2,
+                 size_balanced: bool = False):
         self.base = base
+        self.size_balanced = size_balanced
         self.corruption_cfg = corruption_cfg or {}
         self.augment_flip = augment_flip
         self.augment_contrast = augment_contrast
@@ -102,7 +117,8 @@ class TripletDataset(Dataset):
             j = idx if attempt == 0 else int(rng.integers(0, len(self.base)))
             s = self.base[j]
             label0 = s["label"].long()[0].numpy()     # (X, Y, Z) level-0 seg
-            inst = _select_instance(label0, rng, self.min_voxels, self.min_slices)
+            inst, inst_id = _select_instance(label0, rng, self.min_voxels, self.min_slices,
+                                             size_balanced=self.size_balanced, return_id=True)
             if inst is not None:
                 break
         if inst is None:                              # degenerate crop -> empty mask
@@ -120,7 +136,8 @@ class TripletDataset(Dataset):
 
         good0 = torch.from_numpy(inst.astype(np.uint8))               # (X, Y, Z) 0/1
         worse0 = torch.from_numpy(
-            np.ascontiguousarray(corrupt(good0.numpy(), self.corruption_cfg, rng))
+            np.ascontiguousarray(corrupt(good0.numpy(), self.corruption_cfg, rng,
+                                         label=label0, inst=inst_id))
         ).to(torch.uint8)
 
         # --- augmentation A (good + worse share flips + volume) ---
@@ -182,7 +199,8 @@ class SegScorerDataModule(pl.LightningDataModule):
             min_slices=self.instance_cfg.get("min_slices", 3),
             drop_prob=self.slice_drop_cfg.get("drop_prob", 0.5),
             drop_frac=self.slice_drop_cfg.get("drop_frac", (0.1, 0.5)),
-            min_kept=self.slice_drop_cfg.get("min_kept", 2))
+            min_kept=self.slice_drop_cfg.get("min_kept", 2),
+            size_balanced=self.instance_cfg.get("size_balanced", False))
 
     def setup(self, stage=None):
         self.train_ds = self._build(self.data_config)
