@@ -156,8 +156,11 @@ class GTBoxEval(Callback):
 
     # ------------------------------------------------------------------ eval
     @torch.no_grad()
-    def evaluate(self, model, device):
-        """Score both label sets on the cached patches; returns the gtbox metric dict."""
+    def segment_scores(self, model, device):
+        """Score both label sets on the cached patches; returns ``{"gt": {id: score}, "pr": ...}``
+        (size-corrected, voxel-weighted mean over each segment's patches)."""
+        if self.patches is None:
+            self._load()
         rows = {"gt": [], "pr": []}                       # (label, n_vox, score)
         was_training = model.training
         model.eval()
@@ -182,6 +185,11 @@ class GTBoxEval(Callback):
             res = r[:, 2] - np.polyval(coef, np.log10(r[:, 1]))
             lab, inv = np.unique(r[:, 0].astype(np.int64), return_inverse=True)
             seg[tag] = dict(zip(lab.tolist(), (np.bincount(inv, r[:, 1] * res) / np.bincount(inv, r[:, 1])).tolist()))
+        return seg
+
+    def evaluate(self, model, device):
+        """Score both label sets on the cached patches; returns the gtbox metric dict."""
+        seg = self.segment_scores(model, device)
         common = [j for j in seg["pr"] if j in self.metrics]
         x = np.array([seg["pr"][j] for j in common])
         voi = np.array([self.metrics[j][0] for j in common]); iou = np.array([self.metrics[j][1] for j in common])
