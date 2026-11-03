@@ -1,0 +1,119 @@
+seed: 42
+
+data:
+  train_config: configs/data/expid82_dense_train_gtbox_holdout.yaml  # GT box y-slab held out
+  val_config: configs/data/expid82_dense_val.yaml
+  batch_size: 1
+  num_workers: 4
+  augment_flip: true
+  augment_contrast: true
+  instance:              # single-instance selection from the level-0 segmentation
+    min_voxels: 64
+    min_slices: 3
+    # pick instances balanced across log10-size bins, so small complete objects (boutons,
+    # spine heads, compact bodies) are seen as "good" about as often as large processes
+    size_balanced: true
+  slice_drop:            # randomly blank Z-slices (missing masks orthogonal to quality)
+    drop_prob: 0.5
+    drop_frac: [0.1, 0.5]
+    min_kept: 2
+
+model:
+  # 34M-param scale-aware LICONN MAE: dim 512, 12 layers, levels (1,),
+  # scale_embed continuous_fourier -> needs pixel_size (threaded through from miao).
+  pretrained_hf: "ai-hhmi/muvit_mae_liconn_scaleaware_p034"
+  mask_total_stride: 16
+  mask_slice_axis: 2          # slice along Z (last spatial axis)
+  decoder_layers: 4
+  decoder_heads: 8
+  pool_heads: 8
+  score_hidden: 64
+  use_precision: true
+  # v3: fine-tune the last half of the encoder (6 of 12 blocks) once the heads have settled --
+  # frozen for the first `unfreeze_encoder_epoch` epochs, then trained at `encoder_lr`
+  train_encoder_layers: 6
+
+loss:                    # aligned with posetail's scorer config
+  margin: 0.25
+  precision_reg_weight: 0.15
+  score_reg_weight: 0.001
+  # same-label pull |s_close0 - s_close1| (good view A vs anchor view B), applied only to rows
+  # already ranked right in both views (selective, Xuan et al. 2020; as in tailcyclenet) --
+  # pulling on every row can collapse a fresh scorer to a constant score
+  same_label_pull_weight: 1.0
+  same_label_pull_selective: true
+
+corruption:              # applied to the single-instance binary mask
+  # v3: tuned to the REAL proofread-vs-manual-GT errors on the ExPID82 GT box, measured with
+  # dev/scratch/expid82_score/error_stats.py (same per-mask statistics for real errors and for
+  # these corruptions, 9 nm patches). Real error pairs there: ~73% split-like (a GT object cut,
+  # the kept piece usually the big body -- removed share median 0.26, 10-90% 0.07-0.83), ~22%
+  # boundary (thinner than GT: IoU ~0.95, 3-15% removed, nothing added), ~6% merge (a sliver to
+  # ~1x of another object). Entries are a probability or {p: prob, **op parameters}.
+  split_instance:
+    p: 0.4
+    keep_frac: [[0.05, 0.3], [0.75, 0.97], [0.75, 0.97], [0.75, 0.97]]   # 3/4 keep the big body, 1/4 a chip
+  merge_neighbor:
+    # merges are rare in this proofread box but common in raw segmentations -- kept above the
+    # real 6% on purpose; mostly partial (a sliver of the neighbour) as in the real ones
+    p: 0.15
+    whole_prob: 0.5
+    part_frac: [0.05, 1.0]
+  morphological:           # under-fill only (real masks are never thicker than GT), in local
+    p: 0.3                 # patches of rim: 1-2 patches covering 10-60% of a 1-3 voxel shell
+    erode_prob: 1.0
+    max_iter: 3
+    local_frac: [0.1, 0.6]
+  rough_edges:             # gentle: real boundary loss is compact-ish, not speckled
+    p: 0.05
+    density: [0.1, 0.3]
+    shell_depth: 2
+  structured_holes:        # the ~24% of missing voxels deeper than the rim (holes / gaps)
+    p: 0.1
+    size_frac: [0.1, 0.3]
+  drop_add_regions:        # drops only -- real errors add nothing but merges
+    p: 0.05
+    add_prob: 0.0
+  bite: 0.05
+  edge_columns: 0.02
+  affine_shift: 0.02
+  fragment: 0.0
+
+training:
+  learning_rate: 1.0e-4
+  weight_decay: 0.05
+  warmup_epochs: 2
+  max_epochs: 500
+  unfreeze_encoder_epoch: 50
+  encoder_lr: 1.0e-5        # 10x below the heads' learning_rate
+  # fp32: a NaN loss killed the 16-mixed run at step 14585 (epoch 227) and fp16 overflow is
+  # the likely source -- LayerNorm2d squares activations in a dtype that dies past |x|>256.
+  precision: "32-true"
+  gradient_clip_val: 20.0
+  checkpoint_every_n_epochs: 25
+  # base results dir; each run gets its own subfolder holding wandb files + checkpoints +
+  # config.yaml. wandb on -> <output_dir>/wandb/run-<ts>-<id>/{checkpoints,config.yaml};
+  # wandb off -> <output_dir>/run-<ts>/{checkpoints,csv_logs,config.yaml}
+  output_dir: "/groups/karashchuk/home/karashchukl/results/segscorer/expid82_p034_v3"
+  log_every_n_steps: 5
+  limit_train_batches: 1.0
+  limit_val_batches: 1.0
+
+# held-out check against John Walsh's manual GT (GTBoxEval): every N epochs score the GT and the
+# proofread labels on the same 168 patches inside the GT box and log gtbox/* -- how well the
+# proofread score tracks IoU / VOI vs GT, how many GT objects are flagged (false alarms), and
+# the score of GT 239835 (a correct small object v1 flagged). Raw scores only.
+gt_eval:
+  enabled: true
+  every_n_epochs: 50
+  gt_config: configs/data/expid82_gtbox_gt.yaml
+  pr_config: configs/data/expid82_gtbox_pr.yaml
+  canary_ids: [239835]
+  min_patch_vox: 2000       # raw score = voxel-weighted mean over patches with >= this many voxels
+  flag_thresh: -0.1         # raw clean/corrupt threshold
+
+wandb:
+  enabled: true
+  project: "segmentation-scorer"
+  mode: "online"
+  # dir defaults to <output_dir>/wandb; set here to override
