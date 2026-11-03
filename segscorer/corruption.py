@@ -26,12 +26,13 @@ def _bin(mask):
     return (np.asarray(mask) > 0).astype(np.uint8)
 
 
-def morphological(mask, rng=None, max_iter=3):
-    """Random dilation (grow the mask) or erosion (shrink it)."""
+def morphological(mask, rng=None, max_iter=3, erode_prob=0.5):
+    """Random dilation (grow the mask) or erosion (shrink it, with probability ``erode_prob``).
+    Real proofread-vs-GT errors on ExPID82 are under-filled, never over-filled (erode_prob=1)."""
     rng = _rng(rng)
     m = _bin(mask)
     iters = int(rng.integers(1, max_iter + 1))
-    if rng.random() < 0.5:
+    if rng.random() >= erode_prob:
         m = ndi.binary_dilation(m, iterations=iters)
     else:
         m = ndi.binary_erosion(m, iterations=iters)
@@ -281,7 +282,7 @@ def affine_shift(mask, rng=None, max_shift_frac=0.1, max_angle=15.0):
 
 
 def merge_neighbor(mask, rng=None, label=None, inst=None, n_neighbors=(1, 2), gap=10,
-                   bridge_radius=(3.0, 8.0), max_size_ratio=10.0):
+                   bridge_radius=(3.0, 8.0), max_size_ratio=10.0, whole_prob=1.0, part_frac=(0.05, 0.4)):
     """Merge the mask with 1-2 real neighbouring instances from the label map (merge error).
 
     Candidates are labels within ``gap`` voxels of the mask (the dense labels leave the
@@ -289,12 +290,14 @@ def merge_neighbor(mask, rng=None, label=None, inst=None, n_neighbors=(1, 2), ga
     rarely means adjacent voxels). They are drawn with probability proportional to their
     contact area (voxels within ~2 of their closest approach), preferring neighbours at most
     ``max_size_ratio`` x the mask's size so the merged mask is not almost entirely someone
-    else. Each chosen neighbour is added whole (its part inside the patch) **plus a bridge**
-    filling the unlabelled gap where they come closest: the background voxels on near-shortest
-    paths between the two (``d_mask + d_nbr <= sep + 2``) within ``bridge_radius`` of the
-    closest-approach point -- so the merged mask is one connected object, as a real merge
-    through a hole in the membrane would be. Returns the mask unchanged without a label map or
-    a neighbour.
+    else. With probability ``whole_prob`` a chosen neighbour is added whole (its part inside the
+    patch); otherwise only its part nearest the contact, ``part_frac`` x the mask's size -- the
+    real merges in the ExPID82 GT box are slivers of another object (5-36% of the merged
+    segment). Either way a **bridge** fills the unlabelled gap where they come closest: the
+    background voxels on near-shortest paths between the two (``d_mask + d_nbr <= sep + 2``)
+    within ``bridge_radius`` of the closest-approach point -- so the merged mask is one
+    connected object, as a real merge through a hole in the membrane would be. Returns the mask
+    unchanged without a label map or a neighbour.
     """
     rng = _rng(rng)
     out = _bin(mask).astype(bool)
@@ -317,31 +320,40 @@ def merge_neighbor(mask, rng=None, label=None, inst=None, n_neighbors=(1, 2), ga
     k = min(int(rng.integers(n_neighbors[0], n_neighbors[1] + 1)), ids.size)
     pick = rng.choice(ids.size, size=k, replace=False, p=contact / contact.sum())
     merged = out.copy()
+    grid = np.ogrid[tuple(slice(0, n) for n in label.shape)]
     for j in pick:
         nbr = label == ids[j]
         d_nbr = ndi.distance_transform_edt(~nbr)
         path = d_mask + d_nbr
         sep = float(dmin[j])
         ctr = np.unravel_index(np.argmin(np.where(label == 0, path, np.inf)), label.shape)
+        dist_ctr = np.sqrt(sum((g - c) ** 2 for g, c in zip(grid, ctr)))
+        if rng.random() >= whole_prob:        # only the sliver of the neighbour nearest the contact
+            n_take = max(int(rng.uniform(*part_frac) * out.sum()), 1)
+            dn = np.where(nbr, dist_ctr, np.inf)
+            if n_take < nbr.sum():
+                thr = np.partition(dn[nbr], n_take - 1)[n_take - 1]
+                nbr = nbr & (dn <= thr)
         r = rng.uniform(*bridge_radius)
-        grid = np.ogrid[tuple(slice(0, n) for n in label.shape)]
-        ball = sum((g - c) ** 2 for g, c in zip(grid, ctr)) <= r * r
-        bridge = (label == 0) & (path <= sep + 2.0) & ball
+        bridge = (label == 0) & (path <= sep + 2.0) & (dist_ctr <= r)
         merged |= nbr | bridge
     return merged.astype(np.uint8)
 
 
 def split_instance(mask, rng=None, label=None, inst=None, keep_frac=(0.25, 0.75), wobble=(0.0, 0.25),
-                   smoothness=4.0, keep_largest_prob=0.5, max_tries=6):
+                   smoothness=4.0, keep_largest_prob=0.5, max_tries=6, random_axis_prob=0.0):
     """Cut the instance through its own body and keep one side (split error).
 
-    The cut is a plane perpendicular to the instance's principal axis, placed at a random
-    quantile ``keep_frac`` of the voxels along that axis and made wavy by smoothed noise of
+    The cut is a plane perpendicular to the instance's principal axis (a random direction with
+    ``random_axis_prob``), placed at a random quantile ``keep_frac`` of the voxels along that
+    axis -- one ``(lo, hi)`` range, or a list of ranges picked uniformly, e.g.
+    ``[[0.05, 0.3], [0.7, 0.95]]`` to keep either a small chip or the big body, as the real
+    ExPID82 splits do (median smaller piece 9% of the object) -- and made wavy by smoothed noise of
     relative amplitude ``wobble`` (agglomeration splits follow supervoxel faces, not flat
     planes). One side is kept; with ``keep_largest_prob`` only its largest connected piece.
     The cut always runs through the mask's interior, so the kept piece ends where the image
     shows the object continuing -- unlike a genuine small object, whose end is a membrane.
-    Instances that cannot be cut into a 5%..95% split are returned unchanged.
+    Instances that cannot be cut into a 3%..97% split are returned unchanged.
     """
     rng = _rng(rng)
     out = _bin(mask).astype(bool)
@@ -351,7 +363,10 @@ def split_instance(mask, rng=None, label=None, inst=None, keep_frac=(0.25, 0.75)
     ctr = coords.mean(0)
     _, _, vt = np.linalg.svd(coords - ctr, full_matrices=False)
     axis = vt[0]
+    ranges = np.asarray(keep_frac, float).reshape(-1, 2)
     for _ in range(max_tries):
+        if rng.random() < random_axis_prob:
+            axis = rng.normal(size=axis.shape)
         a = axis + rng.normal(0, 0.15, size=axis.shape)           # jitter the cut orientation
         a /= np.linalg.norm(a) + 1e-8
         proj = (coords - ctr) @ a
@@ -359,8 +374,8 @@ def split_instance(mask, rng=None, label=None, inst=None, keep_frac=(0.25, 0.75)
         noise = ndi.gaussian_filter(rng.standard_normal(out.shape), smoothness)
         noise = noise / (noise.std() + 1e-8) * rng.uniform(*wobble) * span
         val = proj + noise[tuple(coords.T)]
-        thr = np.quantile(val, rng.uniform(*keep_frac))
-        side = val < thr if rng.random() < 0.5 else val >= thr
+        q = rng.uniform(*ranges[rng.integers(len(ranges))])
+        side = val < np.quantile(val, q)                          # keep fraction q (one side)
         kept = np.zeros_like(out)
         kept[tuple(coords[side].T)] = True
         if kept.any() and rng.random() < keep_largest_prob:
@@ -368,7 +383,7 @@ def split_instance(mask, rng=None, label=None, inst=None, keep_frac=(0.25, 0.75)
             if nl > 1:
                 kept = lab == (np.argmax(np.bincount(lab.ravel())[1:]) + 1)
         frac = kept.sum() / coords.shape[0]
-        if 0.05 <= frac <= 0.95:
+        if 0.03 <= frac <= 0.97:
             return kept.astype(np.uint8)
     return out.astype(np.uint8)
 
@@ -395,7 +410,9 @@ OPS = {
 def corrupt(mask, cfg=None, rng=None, label=None, inst=None):
     """Apply a gated random subset of corruption ops (>=1 forced) to a binary mask.
 
-    ``cfg`` maps op-name -> probability (missing keys use the op's default). ``label`` (the
+    ``cfg`` maps op-name -> probability, or -> ``{"p": prob, **op_kwargs}`` to also set the op's
+    parameters (e.g. ``morphological: {p: 0.3, erode_prob: 1.0}``); missing keys use the op's
+    default probability and parameters. ``label`` (the
     patch's instance label map, same shape as ``mask``) and ``inst`` (the mask's id in it)
     enable the label-aware ops; without them those ops are skipped. If no op changed the mask
     (none drawn, or the drawn ones were no-ops, e.g. a merge with no neighbour), one op with a
@@ -407,12 +424,18 @@ def corrupt(mask, cfg=None, rng=None, label=None, inst=None):
     src = _bin(mask)
     have_label = label is not None
 
-    def run(name, m):
-        fn = OPS[name][0]
-        return fn(m, rng=rng, label=label, inst=inst) if name in LABEL_OPS else fn(m, rng=rng)
+    def entry(name):
+        v = cfg.get(name, OPS[name][1])
+        if isinstance(v, dict):
+            kw = {k: (tuple(x) if isinstance(x, list) and k != "keep_frac" else x) for k, x in v.items() if k != "p"}
+            return float(v.get("p", OPS[name][1])), kw
+        return float(v), {}
 
-    probs = {n: float(cfg.get(n, p)) for n, (_, p) in OPS.items()
-             if have_label or n not in LABEL_OPS}
+    def run(name, m):
+        fn = OPS[name][0]; kw = entry(name)[1]
+        return fn(m, rng=rng, label=label, inst=inst, **kw) if name in LABEL_OPS else fn(m, rng=rng, **kw)
+
+    probs = {n: entry(n)[0] for n in OPS if have_label or n not in LABEL_OPS}
     out = src
     for name, p in probs.items():
         if rng.random() < p:

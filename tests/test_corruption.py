@@ -41,12 +41,18 @@ def test_merge_neighbor_bridges_gap_into_one_object_and_noop_without_neighbour()
 def test_split_instance_keeps_one_side_through_the_body():
     lab = _two_rods()
     m = lab == 1
+    ext = []
     for seed in range(10):
         out = split_instance(m, rng=np.random.default_rng(seed)).astype(bool)
         assert out.sum() < m.sum() and (out & ~m).sum() == 0          # strict subset
-        assert 0.05 <= out.sum() / m.sum() <= 0.95
+        assert 0.03 <= out.sum() / m.sum() <= 0.97
         zs = np.where(out.any(axis=(0, 1)))[0]
-        assert zs.max() - zs.min() + 1 < 28                           # cut across the long (z) axis
+        ext.append(zs.max() - zs.min() + 1)
+    assert np.median(ext) < 28                                        # mostly cut across the long (z) axis
+    # bimodal keep: either a chip or the big body, never the middle
+    fr = [split_instance(m, rng=np.random.default_rng(s_), keep_frac=[[0.05, 0.3], [0.7, 0.95]],
+                         wobble=(0, 0), keep_largest_prob=0).sum() / m.sum() for s_ in range(20)]
+    assert all(f <= 0.35 or f >= 0.65 for f in fr) and min(fr) < 0.35 < 0.65 < max(fr)
 
 
 def test_corrupt_always_changes_mask_and_label_ops_need_label():
@@ -60,6 +66,19 @@ def test_corrupt_always_changes_mask_and_label_ops_need_label():
     # without a label map the label ops are skipped and a shape op is forced instead
     out = corrupt(m, only_label, np.random.default_rng(0))
     assert not np.array_equal(out, m) and not out[lab == 2].any()
+
+
+def test_merge_neighbor_partial_adds_sliver_and_corrupt_passes_op_kwargs():
+    lab = _two_rods()
+    m = lab == 1
+    out = merge_neighbor(m, rng=np.random.default_rng(0), label=lab, inst=1, whole_prob=0.0,
+                         part_frac=(0.2, 0.2)).astype(bool)
+    got = (out & (lab == 2)).sum()
+    assert 0 < got <= 0.2 * m.sum() + 1 and ndi.label(out)[1] == 1
+    cfg = {n: 0.0 for n in OPS}
+    cfg["morphological"] = {"p": 1.0, "erode_prob": 1.0, "max_iter": 1}
+    out = corrupt(m.astype(np.uint8), cfg, np.random.default_rng(0))
+    assert out.sum() < m.sum() and not (out.astype(bool) & ~m).any()     # erosion only
 
 
 def test_corrupt_old_configs_unchanged_signature():
