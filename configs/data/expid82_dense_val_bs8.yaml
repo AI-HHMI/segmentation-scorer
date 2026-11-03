@@ -1,0 +1,32 @@
+# miao VolumeDataset config for the ExPID82-1 (LICONN) dense annotations -- held-out val slab,
+# 64 samples/epoch for batch 8 (otherwise identical to expid82_dense_val.yaml).
+# Same volume and geometry as expid82_dense_train.yaml; only the y extent differs.
+#
+# Source: /groups/miaai/miaai/lmd-v0.0.1/data/exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr, the
+# dense-annotated sub-box of ExPID82-1 (raw s0 zyx 1066 x 8615 x 6963; the dense label fills the
+# whole crop, ~49% foreground). The store carries proper OME-NGFF multiscales for raw and labels,
+# so no metadata sidecar is needed.
+#
+# Units: dataset scales are in expanded-gel nm (200/149.9/149.9 z/y/x) with a group-level scale of
+# 0.06476684 = 1/15.4401 on top. miao-io >= 0.3 applies the group-level scale itself -> 12.95/9.71/9.71
+# nm tissue voxels. Do NOT set exp_factor: it would apply the expansion a second time.
+#
+# Geometry matches the scale-aware muvit checkpoints (muvit_mae_liconn_scaleaware_p0*):
+# levels (1,) -> n_scales must be 1 -> a single entry in `resolutions`; their patch_size 8
+# and the scorer's mask_total_stride 16 both divide patch_size 96.
+volumes:
+  - name: "ExPID82-1 dense (val)"
+    path: "/groups/miaai/miaai/lmd-v0.0.1/data/exm-mouse-liconn-ExPID82-1/crop-002_sub.zarr"
+    image_key: "raw"
+    label_key: "labels/proofread-cell-agglom-dense-v20240123"
+    zarr_version: "zarr3"
+    normalize: true  # uint8 raw -> [0, 1] by dtype max
+    # raw/s0 voxels, (x, y, z) order. train stops at y 7000, so no patch straddles.
+    bounding_box: [[16, 6947], [7400, 8615], [16, 1050]]
+
+resolutions: [[9.0, 9.0, 9.0]]
+output_axes: "lcxyz"
+patch_size: [96, 96, 96]
+bbox_mode: "relative"
+samples_per_epoch: 64   # 8 batches of 8
+cache_bytes: 1073741824

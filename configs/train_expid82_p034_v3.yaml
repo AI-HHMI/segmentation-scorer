@@ -1,10 +1,10 @@
 seed: 42
 
 data:
-  train_config: configs/data/expid82_dense_train_gtbox_holdout.yaml  # GT box y-slab held out
-  val_config: configs/data/expid82_dense_val.yaml
-  batch_size: 1
-  num_workers: 4
+  train_config: configs/data/expid82_dense_train_gtbox_holdout_bs8.yaml  # GT box y-slab held out
+  val_config: configs/data/expid82_dense_val_bs8.yaml
+  batch_size: 8           # RTX 6000: 8 triplets/step (bs 1 used ~3 GiB with the encoder unfrozen)
+  num_workers: 10
   augment_flip: true
   augment_contrast: true
   instance:              # single-instance selection from the level-0 segmentation
@@ -80,12 +80,12 @@ corruption:              # applied to the single-instance binary mask
   fragment: 0.0
 
 training:
-  learning_rate: 1.0e-4
+  learning_rate: 2.0e-4     # ~sqrt-scaled for batch 8 (v2: 1e-4 at batch 1)
   weight_decay: 0.05
   warmup_epochs: 2
   max_epochs: 500
   unfreeze_encoder_epoch: 50
-  encoder_lr: 1.0e-5        # 10x below the heads' learning_rate
+  encoder_lr: 2.0e-5        # 10x below the heads' learning_rate
   # fp32: a NaN loss killed the 16-mixed run at step 14585 (epoch 227) and fp16 overflow is
   # the likely source -- LayerNorm2d squares activations in a dtype that dies past |x|>256.
   precision: "32-true"
