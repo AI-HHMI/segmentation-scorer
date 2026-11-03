@@ -102,3 +102,15 @@ def test_select_instance_size_balanced_and_returns_id():
     m, i = _select_instance(lab, rng, 64, 3, return_id=True)
     assert np.array_equal(m, lab == i)
     assert _select_instance(lab, rng, 64, 3).dtype == bool   # old call signature unchanged
+
+
+def test_morphological_local_erosion_removes_compact_rim_patch_only():
+    from segscorer.corruption import morphological
+    m = np.zeros((40, 40, 40), np.uint8); m[8:32, 8:32, 8:32] = 1
+    out = morphological(m, rng=np.random.default_rng(0), max_iter=1, erode_prob=1.0,
+                        local_frac=(0.2, 0.2), n_patches=(1, 1)).astype(bool)
+    rem = m.astype(bool) & ~out
+    shell = m.astype(bool) & ~ndi.binary_erosion(m)
+    assert not (out & ~m.astype(bool)).any() and rem.any() and (rem <= shell).all()
+    assert abs(rem.sum() / shell.sum() - 0.2) < 0.02           # the requested share of the shell
+    assert ndi.label(rem)[1] == 1                               # one compact patch, not a peel

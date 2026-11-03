@@ -26,12 +26,30 @@ def _bin(mask):
     return (np.asarray(mask) > 0).astype(np.uint8)
 
 
-def morphological(mask, rng=None, max_iter=3, erode_prob=0.5):
+def morphological(mask, rng=None, max_iter=3, erode_prob=0.5, local_frac=None, n_patches=(1, 2)):
     """Random dilation (grow the mask) or erosion (shrink it, with probability ``erode_prob``).
-    Real proofread-vs-GT errors on ExPID82 are under-filled, never over-filled (erode_prob=1)."""
+    Real proofread-vs-GT errors on ExPID82 are under-filled, never over-filled (erode_prob=1).
+
+    ``local_frac=(lo, hi)``: erode only *part* of the surface -- of the eroded shell keep removed
+    just the voxels nearest ``n_patches`` random surface seeds, ``lo..hi`` of the shell in total,
+    so the loss is a few compact patches of rim (the real under-fill) instead of a uniform peel.
+    """
     rng = _rng(rng)
     m = _bin(mask)
     iters = int(rng.integers(1, max_iter + 1))
+    if local_frac is not None and rng.random() < erode_prob:
+        er = ndi.binary_erosion(m, iterations=iters)
+        shell = m.astype(bool) & ~er
+        pts = np.argwhere(shell)
+        if pts.shape[0] == 0:
+            return m.astype(np.uint8)
+        k = int(rng.integers(n_patches[0], n_patches[1] + 1))
+        seeds = pts[rng.integers(0, pts.shape[0], size=k)]
+        d = np.min(np.stack([np.linalg.norm(pts - s_, axis=1) for s_ in seeds]), axis=0)
+        n_rm = max(int(rng.uniform(*local_frac) * pts.shape[0]), 1)
+        rm = pts[np.argsort(d)[:n_rm]]
+        out = m.copy(); out[tuple(rm.T)] = 0
+        return out.astype(np.uint8)
     if rng.random() >= erode_prob:
         m = ndi.binary_dilation(m, iterations=iters)
     else:
