@@ -121,11 +121,17 @@ def main():
     ]
     gt_eval = cfg.get("gt_eval") or {}
     if gt_eval.get("enabled", False):
-        callbacks.append(GTBoxEval(gt_eval["gt_config"], gt_eval["pr_config"],
-                                   every_n_epochs=gt_eval.get("every_n_epochs", 50),
-                                   canary_ids=gt_eval.get("canary_ids", ()),
-                                   flag_thresh=gt_eval.get("flag_thresh", -0.1),
-                                   min_patch_vox=gt_eval.get("min_patch_vox", 2000)))
+        # one GT box (gt_config / pr_config at top level, logged as gtbox/*) or several under
+        # `boxes: [{name, gt_config, pr_config, canary_ids}]`, logged as gtbox_<name>/*
+        boxes = gt_eval.get("boxes") or [dict(gt_config=gt_eval["gt_config"],
+                                              pr_config=gt_eval["pr_config"])]
+        for box in boxes:
+            callbacks.append(GTBoxEval(box["gt_config"], box["pr_config"],
+                                       every_n_epochs=gt_eval.get("every_n_epochs", 50),
+                                       canary_ids=box.get("canary_ids", gt_eval.get("canary_ids", ())),
+                                       flag_thresh=gt_eval.get("flag_thresh", -0.1),
+                                       min_patch_vox=gt_eval.get("min_patch_vox", 2000),
+                                       prefix=f"gtbox_{box['name']}" if "name" in box else "gtbox"))
 
     trainer = pl.Trainer(
         accelerator="gpu",
