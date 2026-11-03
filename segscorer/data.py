@@ -42,27 +42,38 @@ def _select_instance(label0, rng, min_voxels, min_slices, size_balanced=False,
     seen as "good" about as often as large processes, rather than only in proportion to their
     count.
     """
-    counts = np.bincount(label0.ravel())
-    if counts.size <= 1 or counts[1:].sum() == 0:
+    # compact the ids first: raw segmentations (e.g. LSD) carry ids up to ~1e10, so a bincount
+    # over the raw values would allocate a multi-GB array per sample
+    uid, inv = np.unique(label0, return_inverse=True)
+    inv = inv.reshape(label0.shape)
+    counts = np.bincount(inv.ravel(), minlength=uid.size)
+    if uid.size == 0 or counts[uid > 0].sum() == 0:
         return (None, None) if return_id else None      # only background
-    ids = np.nonzero(counts >= min_voxels)[0]
-    ids = ids[ids > 0]
-    other_axes = tuple(a for a in range(label0.ndim) if a != SLICE_AXIS)
-    qualifying = [int(i) for i in ids
-                  if (label0 == i).any(axis=other_axes).sum() >= min_slices]
-    if qualifying:
+    # Z-slices each compact id appears on, in one pass: unique (id, z) pairs
+    nz = label0.shape[SLICE_AXIS]
+    zidx = np.broadcast_to(np.arange(nz).reshape([-1 if a == SLICE_AXIS else 1
+                                                  for a in range(label0.ndim)]), label0.shape)
+    pairs = np.unique(inv.ravel().astype(np.int64) * nz + zidx.ravel())
+    n_slices = np.bincount(pairs // nz, minlength=uid.size)
+    ok = (uid > 0) & (counts >= min_voxels)
+    qual = np.nonzero(ok & (n_slices >= min_slices))[0]
+    ids = np.nonzero(ok)[0]
+    if qual.size:
         if size_balanced:
-            bins = np.floor(np.log10(counts[qualifying]) / bin_width).astype(int)
+            bins = np.floor(np.log10(counts[qual]) / bin_width).astype(int)
             b = rng.choice(np.unique(bins))
-            chosen = int(rng.choice(np.asarray(qualifying)[bins == b]))
+            k = int(rng.choice(qual[bins == b]))
         else:
-            chosen = int(rng.choice(qualifying))
+            k = int(rng.choice(qual))
     elif ids.size:
-        chosen = int(ids[np.argmax(counts[ids])])     # largest of the min_voxels ones
+        k = int(ids[np.argmax(counts[ids])])          # largest of the min_voxels ones
     else:
-        fg = counts.copy(); fg[0] = 0
-        chosen = int(fg.argmax())                     # largest instance overall
-    return (label0 == chosen, chosen) if return_id else label0 == chosen
+        fg = np.where(uid > 0, counts, 0)
+        k = int(fg.argmax())                          # largest instance overall
+    chosen = int(uid[k])
+    if return_id:
+        return inv == k, chosen
+    return inv == k
 
 
 class TripletDataset(Dataset):
