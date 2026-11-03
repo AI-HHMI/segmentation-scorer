@@ -60,30 +60,42 @@ def _voi_score(gt_m, seg_m):
 
 def segment_metrics(gt, seg):
     """Per segment of ``seg`` (both ZYX arrays on the same grid): local VOI on the GT objects it
-    touches (GT-labelled voxels only) and IoU with its best-matching GT object."""
+    touches (GT-labelled voxels only, as ``_voi_score``) and IoU with its best-matching GT object.
+
+    Computed from the (seg, gt) contingency table instead of re-running ``rand_voi`` on the
+    whole box per segment -- identical numbers, but O(table) per segment rather than O(voxels),
+    which matters for raw segmentations with thousands of segments in the box."""
     m = (gt > 0) | (seg > 0)
-    g, p = gt[m].astype(np.uint64), seg[m].astype(np.uint64)
-    (P, G), cnt = np.unique(np.stack([p, g]), axis=1, return_counts=True)
-    ng = dict(zip(*np.unique(g, return_counts=True)))
-    ns = dict(zip(*np.unique(p, return_counts=True)))
-    lab = gt > 0
-    gt_m, seg_m = gt[lab].astype(np.uint64), seg[lab].astype(np.uint64)
+    sid, p = np.unique(seg[m], return_inverse=True)          # compact seg ids
+    g = gt[m].astype(np.int64)
+    key, cnt = np.unique(p.astype(np.int64) * (int(g.max()) + 1) + g, return_counts=True)
+    P, G = key // (int(g.max()) + 1), key % (int(g.max()) + 1)
+    ns = np.bincount(P, cnt)                                   # seg sizes (any voxel)
+    ng = np.bincount(G, cnt)                                   # GT sizes
+    lab = G > 0                                                # GT-labelled cells
+    Pl, Gl, Cl = P[lab], G[lab], cnt[lab].astype(np.float64)
+    og = np.argsort(Gl, kind="stable")
+    g_lo = np.searchsorted(Gl[og], np.arange(ng.size)); g_hi = np.searchsorted(Gl[og], np.arange(ng.size), "right")
+    op = np.argsort(Pl, kind="stable")
+    p_lo = np.searchsorted(Pl[op], np.arange(sid.size)); p_hi = np.searchsorted(Pl[op], np.arange(sid.size), "right")
+
+    def ent(w):
+        w = w[w > 0] / w.sum()
+        return -(w * np.log2(w)).sum()
+
     out = {}
-    for j in np.unique(P):
-        if j == 0:
-            continue
-        sel = (P == j) & (G > 0)
-        if not sel.any():
-            continue
-        k = np.argmax(np.where(sel, cnt, 0))
-        iou = cnt[k] / (ns[j] + ng[G[k]] - cnt[k])
-        objs = np.unique(gt_m[seg_m == j])
-        if objs.size:
-            reg = np.isin(gt_m, objs)
-            voi = _voi_score(gt_m[reg], seg_m[reg])
-        else:
-            voi = np.nan
-        out[int(j)] = (voi, float(iou))
+    for j in range(sid.size):
+        if sid[j] == 0 or p_hi[j] == p_lo[j]:
+            continue                                           # background / no GT overlap
+        mine = op[p_lo[j]:p_hi[j]]                             # this segment's GT cells
+        k = mine[np.argmax(Cl[mine])]
+        iou = Cl[k] / (ns[j] + ng[Gl[k]] - Cl[k])
+        idx = og[np.concatenate([np.arange(g_lo[o], g_hi[o]) for o in Gl[mine]])]
+        cc = Cl[idx]                                           # all cells of the touched GT objects
+        _, gi = np.unique(Gl[idx], return_inverse=True); _, si = np.unique(Pl[idx], return_inverse=True)
+        hj = ent(cc)
+        voi = (hj - ent(np.bincount(gi, cc))) + (hj - ent(np.bincount(si, cc)))
+        out[int(sid[j])] = (float(voi), float(iou))
     return out
 
 
@@ -121,8 +133,9 @@ def _auc(x, pos):
 
 class GTBoxEval(Callback):
     def __init__(self, gt_config, pr_config, every_n_epochs=50, canary_ids=(), flag_thresh=-0.1,
-                 min_voxels=64, min_slices=3, chunk=32, min_patch_vox=2000):
+                 min_voxels=64, min_slices=3, chunk=32, min_patch_vox=2000, prefix="gtbox"):
         self.gt_config, self.pr_config = gt_config, pr_config
+        self.prefix = prefix                    # metric namespace, one per GT box
         self.every = int(every_n_epochs)
         self.canary = [int(c) for c in canary_ids]
         self.flag_thresh = float(flag_thresh)
@@ -149,7 +162,7 @@ class GTBoxEval(Callback):
         vg, vp = cg.volumes[0], cp.volumes[0]
         gt, seg = box_arrays(f"{vg.path}/{vg.label_key}", f"{vp.path}/{vp.label_key}")
         self.metrics = segment_metrics(gt, seg)
-        rank_zero_info(f"GTBoxEval: {len(self.patches)} patches, {len(self.metrics)} scored-label "
+        rank_zero_info(f"GTBoxEval[{self.prefix}]: {len(self.patches)} patches, {len(self.metrics)} scored-label "
                        f"segments with VOI/IoU vs GT ({len(np.unique(gt)) - 1} GT objects)")
 
     def on_fit_start(self, trainer, pl_module):
@@ -195,14 +208,15 @@ class GTBoxEval(Callback):
         voi = np.array([self.metrics[j][0] for j in common]); iou = np.array([self.metrics[j][1] for j in common])
         ok = np.isfinite(voi)
         gts, prs = np.array(list(seg["gt"].values())), np.array(list(seg["pr"].values()))
-        out = {"gtbox/rho_iou": float(spearmanr(x, iou)[0]),
-               "gtbox/rho_neg_voi": float(spearmanr(x[ok], -voi[ok])[0]),
-               "gtbox/auc_iou_lt_0.5": _auc(x, iou < 0.5),
-               "gtbox/gt_flag_frac": float((gts < self.flag_thresh).mean()),
-               "gtbox/pr_flag_frac": float((prs < self.flag_thresh).mean()),
-               "gtbox/gt_minus_pr_median": float(np.median(gts) - np.median(prs))}
+        P = self.prefix
+        out = {f"{P}/rho_iou": float(spearmanr(x, iou)[0]),
+               f"{P}/rho_neg_voi": float(spearmanr(x[ok], -voi[ok])[0]),
+               f"{P}/auc_iou_lt_0.5": _auc(x, iou < 0.5),
+               f"{P}/gt_flag_frac": float((gts < self.flag_thresh).mean()),
+               f"{P}/pr_flag_frac": float((prs < self.flag_thresh).mean()),
+               f"{P}/gt_minus_pr_median": float(np.median(gts) - np.median(prs))}
         for c in self.canary:
-            out[f"gtbox/canary_{c}"] = float(seg["gt"].get(c, float("nan")))
+            out[f"{P}/canary_{c}"] = float(seg["gt"].get(c, float("nan")))
         return out
 
     def on_validation_epoch_end(self, trainer, pl_module):
@@ -216,4 +230,4 @@ class GTBoxEval(Callback):
         m = self.evaluate(pl_module.model, pl_module.device)
         for k, v in m.items():
             pl_module.log(k, v, rank_zero_only=True)
-        rank_zero_info(f"GTBoxEval epoch {ep}: " + json.dumps({k.split('/')[1]: round(v, 3) for k, v in m.items()}))
+        rank_zero_info(f"GTBoxEval[{self.prefix}] epoch {ep}: " + json.dumps({k.split('/')[-1]: round(v, 3) for k, v in m.items()}))
