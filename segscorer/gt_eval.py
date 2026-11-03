@@ -11,14 +11,15 @@ both label sets on the cached patches and logs, under ``gtbox/``:
   rho_iou, rho_neg_voi   Spearman of the scored labels' segment score vs IoU / -VOI (higher =
                          the score tracks real errors)
   auc_iou_lt_0.5         AUC of the score for picking out segments with IoU < 0.5 (fragments)
-  gt_flag_frac           fraction of GT segments scoring < ``flag_thresh`` (false alarms on
+  gt_flag_frac           fraction of GT segments scoring < ``flag_thresh`` (default -0.1, the
+                         raw clean/corrupt threshold; false alarms on
                          correct objects); pr_flag_frac the same for the scored labels
   gt_minus_pr_median     median GT score - median scored-label score (should be > 0)
   canary_<id>            score of chosen GT segments (e.g. a correct object the scorer used to flag)
 
-Segment score = voxel-weighted mean over its patches of the size-corrected patch score (score
-minus a cubic fit of score ~ log10(voxels in patch), fitted on all rows of that evaluation),
-the aggregation that tracked VOI / IoU best on this box.
+Segment score = voxel-weighted mean of its RAW patch scores over the patches where it has at
+least ``min_patch_vox`` voxels (default 2000; patches where a segment only clips a corner carry
+little information) -- the raw aggregation that tracked VOI / IoU best on this box.
 """
 
 import json
@@ -119,13 +120,14 @@ def _auc(x, pos):
 
 
 class GTBoxEval(Callback):
-    def __init__(self, gt_config, pr_config, every_n_epochs=50, canary_ids=(), flag_thresh=-0.5,
-                 min_voxels=64, min_slices=3, chunk=32):
+    def __init__(self, gt_config, pr_config, every_n_epochs=50, canary_ids=(), flag_thresh=-0.1,
+                 min_voxels=64, min_slices=3, chunk=32, min_patch_vox=2000):
         self.gt_config, self.pr_config = gt_config, pr_config
         self.every = int(every_n_epochs)
         self.canary = [int(c) for c in canary_ids]
         self.flag_thresh = float(flag_thresh)
         self.min_voxels, self.min_slices, self.chunk = min_voxels, min_slices, chunk
+        self.min_patch_vox = min_patch_vox
         self.patches = None
 
     # ------------------------------------------------------------------ setup
@@ -158,7 +160,7 @@ class GTBoxEval(Callback):
     @torch.no_grad()
     def segment_scores(self, model, device):
         """Score both label sets on the cached patches; returns ``{"gt": {id: score}, "pr": ...}``
-        (size-corrected, voxel-weighted mean over each segment's patches)."""
+        (raw, voxel-weighted mean over each segment's patches with >= min_patch_vox voxels)."""
         if self.patches is None:
             self._load()
         rows = {"gt": [], "pr": []}                       # (label, n_vox, score)
@@ -177,14 +179,12 @@ class GTBoxEval(Callback):
                     rows[tag] += [(q[0], q[2], float(s)) for q, s in zip(part, sc.float().cpu())]
         if was_training:
             model.train()
-        allr = np.array(rows["gt"] + rows["pr"], float)
-        coef = np.polyfit(np.log10(allr[:, 1]), allr[:, 2], 3)
         seg = {}
         for tag, rr in rows.items():
             r = np.array(rr, float)
-            res = r[:, 2] - np.polyval(coef, np.log10(r[:, 1]))
+            r = r[r[:, 1] >= self.min_patch_vox]
             lab, inv = np.unique(r[:, 0].astype(np.int64), return_inverse=True)
-            seg[tag] = dict(zip(lab.tolist(), (np.bincount(inv, r[:, 1] * res) / np.bincount(inv, r[:, 1])).tolist()))
+            seg[tag] = dict(zip(lab.tolist(), (np.bincount(inv, r[:, 1] * r[:, 2]) / np.bincount(inv, r[:, 1])).tolist()))
         return seg
 
     def evaluate(self, model, device):

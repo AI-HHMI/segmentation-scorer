@@ -124,7 +124,8 @@ def main():
         callbacks.append(GTBoxEval(gt_eval["gt_config"], gt_eval["pr_config"],
                                    every_n_epochs=gt_eval.get("every_n_epochs", 50),
                                    canary_ids=gt_eval.get("canary_ids", ()),
-                                   flag_thresh=gt_eval.get("flag_thresh", -0.5)))
+                                   flag_thresh=gt_eval.get("flag_thresh", -0.1),
+                                   min_patch_vox=gt_eval.get("min_patch_vox", 2000)))
 
     trainer = pl.Trainer(
         accelerator="gpu",
