@@ -1,0 +1,149 @@
+# miao VolumeDataset config: Cortex + Hippocampus 9 nm LICONN, LSD inference segmentation as labels --
+# train region. Each tissue's manual-GT box (labels/manual_gt-cell-final; cortex xyz 697-1232,
+# 678-1213, 47-586; hippocampus 551-1087, 550-1085, 122-661) is held out for GTBoxEval by cutting the
+# train region into 5 boxes around it (patches lie fully inside their entry's box); y >= 2150 is val.
+# Tissues are drawn 50/50: size_weighting_exponent 1 within a tissue, hippocampus entries weighted
+# 0.2348 = cortex size / hippocampus size (hippocampus is ~4x bigger).
+
+# Raw / segmentation: the OME sidecar from scripts/make_lsd9nm_sidecar.py (/groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/<T>.zarr) over
+# /groups/miaai/miaai/lsd_segmentations/<T>_9nm.zarr (raw, 9 nm iso, uint16) and the LSD segmentation
+#   Cortex:      Cortex_9nm_INFERENCE.zarr/segments_sws_t05_b4_xy30_z40_lsd80_mean_Cortex_all_liconn
+#   Hippocampus: Hippocampus_9nm_INFERENCE.zarr/segments_sws_t05_b4_xy20_z40_lsd80_mean_Hippocampus_all_liconn
+# The segmentation covers raw voxels 36..(N-36) on every axis (OME translation 324 nm; miao applies it).
+# uint16 raw with a narrow range -> clamp to ~p0.1/p99.9 per tissue (cortex 180-560, hippocampus
+# 250-950) so it spans [0, 1] like the uint8 ExPID82 raw (/255) of the expid82 runs.
+# bounding_box: raw/s0 voxels, (x, y, z).
+volumes:
+- name: Cortex train y<GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Cortex.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 180.0
+  normalize_max: 560.0
+  bounding_box:
+  - [36, 2523]
+  - [36, 678]
+  - [36, 733]
+- name: Cortex train GT-slab x<GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Cortex.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 180.0
+  normalize_max: 560.0
+  bounding_box:
+  - [36, 697]
+  - [678, 1213]
+  - [36, 733]
+- name: Cortex train GT-slab x>GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Cortex.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 180.0
+  normalize_max: 560.0
+  bounding_box:
+  - [1232, 2523]
+  - [678, 1213]
+  - [36, 733]
+- name: Cortex train GT-slab z>GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Cortex.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 180.0
+  normalize_max: 560.0
+  bounding_box:
+  - [697, 1232]
+  - [678, 1213]
+  - [586, 733]
+- name: Cortex train y>GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Cortex.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 180.0
+  normalize_max: 560.0
+  bounding_box:
+  - [36, 2523]
+  - [1213, 2150]
+  - [36, 733]
+- name: Hippocampus train y<GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Hippocampus.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 250.0
+  normalize_max: 950.0
+  bounding_box:
+  - [36, 2523]
+  - [36, 550]
+  - [36, 2908]
+  weight: 0.2348
+- name: Hippocampus train GT-slab x<GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Hippocampus.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 250.0
+  normalize_max: 950.0
+  bounding_box:
+  - [36, 551]
+  - [550, 1085]
+  - [36, 2908]
+  weight: 0.2348
+- name: Hippocampus train GT-slab x>GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Hippocampus.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 250.0
+  normalize_max: 950.0
+  bounding_box:
+  - [1087, 2523]
+  - [550, 1085]
+  - [36, 2908]
+  weight: 0.2348
+- name: Hippocampus train GT-slab z>GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Hippocampus.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 250.0
+  normalize_max: 950.0
+  bounding_box:
+  - [551, 1087]
+  - [550, 1085]
+  - [661, 2908]
+  weight: 0.2348
+- name: Hippocampus train y>GT
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Hippocampus.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 250.0
+  normalize_max: 950.0
+  bounding_box:
+  - [36, 2523]
+  - [1085, 2150]
+  - [36, 2908]
+  weight: 0.2348
+size_weighting_exponent: 1.0
+samples_per_epoch: 512
+resolutions:
+- [9.0, 9.0, 9.0]
+output_axes: lcxyz
+patch_size: [96, 96, 96]
+bbox_mode: relative
+cache_bytes: 1073741824
