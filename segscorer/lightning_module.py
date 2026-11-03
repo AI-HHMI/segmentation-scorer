@@ -33,6 +33,8 @@ class SegScorer(pl.LightningModule):
         weight_decay: float = 0.05,
         warmup_epochs: int = 5,
         max_epochs: int = 100,
+        encoder_lr: float | None = None,
+        unfreeze_encoder_epoch: int | None = None,
     ):
         super().__init__()
         self.save_hyperparameters()
@@ -42,6 +44,10 @@ class SegScorer(pl.LightningModule):
         self.weight_decay = weight_decay
         self.warmup_epochs = warmup_epochs
         self.max_epochs = max_epochs
+        # encoder fine-tuning: the model's last `train_encoder_layers` blocks join training at
+        # `unfreeze_encoder_epoch` (None = never), with their own lr (default lr / 10)
+        self.encoder_lr = encoder_lr if encoder_lr is not None else learning_rate * 0.1
+        self.unfreeze_encoder_epoch = unfreeze_encoder_epoch
         self._nonfinite_streak = 0
 
     def _skip_nonfinite(self, what: str, detail: str):
@@ -117,10 +123,28 @@ class SegScorer(pl.LightningModule):
             self.zero_grad(set_to_none=True)
             self._skip_nonfinite("gradients", f"grad_norm={float(norm):.4g}")
 
+    def on_train_epoch_start(self):
+        """Unfreeze the encoder's trainable blocks once ``unfreeze_encoder_epoch`` is reached
+        (also re-applies after a resume, since requires_grad is not checkpointed)."""
+        ep = self.unfreeze_encoder_epoch
+        if (ep is not None and self.current_epoch >= ep and self.model.train_encoder_layers > 0
+                and not self.model._encoder_trainable):
+            self.model.set_encoder_trainable(True)
+            rank_zero_warn(f"epoch {self.current_epoch}: unfreezing the last "
+                           f"{self.model.train_encoder_layers} encoder blocks (lr {self.encoder_lr:g})")
+
     def configure_optimizers(self):
-        params = [p for p in self.model.parameters() if p.requires_grad]
+        # heads in one group; the encoder's trainable blocks in a second, lower-lr group that is
+        # present from the start (AdamW skips params whose .grad is None, so it is inert until
+        # the blocks are unfrozen) -- the LR schedule then covers both groups uniformly.
+        enc = self.model.encoder_trainable_params()
+        enc_ids = {id(p) for p in self.model.encoder.parameters()}
+        heads = [p for p in self.model.parameters() if id(p) not in enc_ids and p.requires_grad]
+        groups = [{"params": heads, "lr": self.learning_rate}]
+        if enc:
+            groups.append({"params": enc, "lr": self.encoder_lr})
         optimizer = torch.optim.AdamW(
-            params, betas=(0.9, 0.95), lr=self.learning_rate,
+            groups, betas=(0.9, 0.95), lr=self.learning_rate,
             weight_decay=self.weight_decay)
         warmup_epochs = min(self.warmup_epochs, max(self.max_epochs - 1, 1))
         warmup = LinearLR(optimizer, start_factor=1e-2, end_factor=1.0,

@@ -33,6 +33,7 @@ class SegmentationScorer(nn.Module):
         pool_heads: int = 8,
         score_hidden: int = 64,
         use_precision: bool = True,
+        train_encoder_layers: int = 0,
     ):
         super().__init__()
 
@@ -48,8 +49,17 @@ class SegmentationScorer(nn.Module):
                 kw.update(encoder_kwargs)
             self.encoder = MuViTEncoder3d(**kw)
 
+        # The encoder starts frozen. ``train_encoder_layers`` = how many of its *last* blocks
+        # become trainable when ``set_encoder_trainable(True)`` is called (the LightningModule
+        # does this at ``unfreeze_encoder_epoch``); the patch embedding and earlier blocks stay
+        # frozen, so autograd only builds a graph from the first trainable block on.
         self.encoder.requires_grad_(False)
         self.encoder.eval()
+        n_blocks = len(self.encoder.layers)
+        if not 0 <= train_encoder_layers <= n_blocks:
+            raise ValueError(f"train_encoder_layers={train_encoder_layers} but the encoder has {n_blocks} blocks")
+        self.train_encoder_layers = int(train_encoder_layers)
+        self._encoder_trainable = False
         dim = self.encoder.dim
         self.dim = dim
         context_ndim = self.encoder.ndim  # 3
@@ -71,15 +81,31 @@ class SegmentationScorer(nn.Module):
     # ---------------------------------------------------------------------------------
     # Volume encoding (frozen) -- split out so good+worse reuse the same features.
     # ---------------------------------------------------------------------------------
+    def encoder_trainable_params(self):
+        """Parameters of the last ``train_encoder_layers`` encoder blocks (empty if 0)."""
+        if self.train_encoder_layers == 0:
+            return []
+        return [p for blk in self.encoder.layers[-self.train_encoder_layers:] for p in blk.parameters()]
+
+    def set_encoder_trainable(self, on: bool = True):
+        """Unfreeze (or re-freeze) the last ``train_encoder_layers`` encoder blocks."""
+        for p in self.encoder_trainable_params():
+            p.requires_grad_(on)
+        self._encoder_trainable = bool(on) and self.train_encoder_layers > 0
+
     def encode_volume(self, img: torch.Tensor, bbox: torch.Tensor | None = None,
                       pixel_size: torch.Tensor | None = None):
         """img: ``(B, L, C, D, H, W)``; bbox: ``(B, L, 2, 3)`` or None; pixel_size
         ``(B, L, 3)`` or None -- required by scale-aware encoders (``scale_embed:
         continuous*``), ignored by discrete ones. Passed through in the zarr's own unit,
         exactly as miao emits it (matches muvit's own trainers).
-        Returns (volume_tokens ``[B, N, D]``, coords ``[B, N, 3]``), no grad."""
-        with torch.no_grad():
+        Returns (volume_tokens ``[B, N, D]``, coords ``[B, N, 3]``) -- without grad while the
+        encoder is frozen, with grad through its trainable blocks once unfrozen."""
+        if self._encoder_trainable and torch.is_grad_enabled():
             tokens, coords, _level_idx = self.encoder(img, bbox=bbox, pixel_size=pixel_size)
+        else:
+            with torch.no_grad():
+                tokens, coords, _level_idx = self.encoder(img, bbox=bbox, pixel_size=pixel_size)
         return tokens, coords
 
     def score(self, volume_tokens, volume_coords, mask, present=None):

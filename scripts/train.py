@@ -57,6 +57,8 @@ def main():
         weight_decay=training.get("weight_decay", 0.05),
         warmup_epochs=training.get("warmup_epochs", 5),
         max_epochs=training.get("max_epochs", 100),
+        encoder_lr=training.get("encoder_lr"),
+        unfreeze_encoder_epoch=training.get("unfreeze_encoder_epoch"),
     )
 
     # devices: a single GPU id, comma-separated ids, or -1 for all visible GPUs.

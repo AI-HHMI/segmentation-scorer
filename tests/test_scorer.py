@@ -174,3 +174,39 @@ def test_selective_pull_only_on_rows_ranked_right():
     # with no pull on row 1 only the ranking term acts, and dist_neg's min picks the clean view
     # the distant member is most behind (good), so the anchor gets no gradient at all
     assert g_sel[1, 2] == 0.0 and g_full[1, 2] != 0.0
+
+
+def test_encoder_unfreeze_last_blocks_only():
+    """train_encoder_layers=1: frozen (no encoder grads) until set_encoder_trainable, then the
+    last block gets gradients and the first block / patch embedding still do not."""
+    model = SegmentationScorer(pretrained_hf=None, encoder_kwargs=dict(ENC_KW, num_layers=2),
+                               mask_total_stride=8, decoder_layers=2, decoder_heads=4, pool_heads=4,
+                               score_hidden=32, train_encoder_layers=1)
+    crit = TripletScorerLoss(margin=0.5)
+    s, p, l = model.score_triplet(_make_batch()); crit(s, p, l).backward()
+    assert all(q.grad is None for q in model.encoder.parameters())
+    model.zero_grad(set_to_none=True)
+    model.set_encoder_trainable(True)
+    s, p, l = model.score_triplet(_make_batch()); crit(s, p, l).backward()
+    last = list(model.encoder.layers[-1].parameters()); first = list(model.encoder.layers[0].parameters())
+    assert any(q.grad is not None and q.grad.abs().sum() > 0 for q in last)
+    assert all(q.grad is None for q in first) and all(q.grad is None for q in model.encoder.proj.parameters())
+    with torch.no_grad():                            # inference stays grad-free
+        vt, _ = model.encode_volume(torch.randn(1, 1, 1, D, H, W))
+    assert not vt.requires_grad
+
+
+def test_lightning_unfreezes_at_epoch_and_has_encoder_param_group(monkeypatch):
+    m = SegScorer(model_cfg=dict(pretrained_hf=None, encoder_kwargs=dict(ENC_KW, num_layers=2), mask_total_stride=8,
+                                 decoder_layers=2, decoder_heads=4, pool_heads=4, score_hidden=32,
+                                 train_encoder_layers=1),
+                  learning_rate=1e-4, encoder_lr=1e-5, unfreeze_encoder_epoch=3, max_epochs=10, warmup_epochs=1)
+    (opt,), _ = m.configure_optimizers()
+    assert [g["lr"] for g in opt.param_groups] == pytest.approx([1e-6, 1e-7])   # x start_factor 1e-2 warmup
+    enc_group = {id(q) for q in opt.param_groups[1]["params"]}
+    assert enc_group == {id(q) for q in m.model.encoder.layers[-1].parameters()}
+
+    for ep, want in ((0, False), (2, False), (3, True), (4, True)):
+        monkeypatch.setattr(SegScorer, "current_epoch", property(lambda self, e=ep: e))
+        m.on_train_epoch_start()
+        assert m.model._encoder_trainable is want
