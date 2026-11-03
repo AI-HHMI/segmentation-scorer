@@ -1,0 +1,124 @@
+seed: 42
+
+data:
+  # Cortex + Hippocampus 9 nm LICONN with their LSD inference segmentations as the "good" labels,
+  # drawn 50/50 by tissue; both manual-GT boxes held out (GTBoxEval below), y >= 2150 is val
+  train_config: configs/data/lsd9nm_train.yaml
+  val_config: configs/data/lsd9nm_val.yaml
+  batch_size: 8           # RTX 6000: 8 triplets/step (bs 1 used ~3 GiB with the encoder unfrozen)
+  num_workers: 10
+  augment_flip: true
+  augment_contrast: true
+  instance:              # single-instance selection from the level-0 segmentation
+    min_voxels: 64
+    min_slices: 3
+    # pick instances balanced across log10-size bins, so small complete objects (boutons,
+    # spine heads, compact bodies) are seen as "good" about as often as large processes
+    size_balanced: true
+  slice_drop:            # randomly blank Z-slices (missing masks orthogonal to quality)
+    drop_prob: 0.5
+    drop_frac: [0.1, 0.5]
+    min_kept: 2
+
+model:
+  # 34M-param scale-aware LICONN MAE: dim 512, 12 layers, levels (1,),
+  # scale_embed continuous_fourier -> needs pixel_size (threaded through from miao).
+  pretrained_hf: "ai-hhmi/muvit_mae_liconn_scaleaware_p034"
+  mask_total_stride: 16
+  mask_slice_axis: 2          # slice along Z (last spatial axis)
+  decoder_layers: 4
+  decoder_heads: 8
+  pool_heads: 8
+  score_hidden: 64
+  use_precision: true
+  # v3: fine-tune the last half of the encoder (6 of 12 blocks) once the heads have settled --
+  # frozen for the first `unfreeze_encoder_epoch` epochs, then trained at `encoder_lr`
+  train_encoder_layers: 6
+
+loss:                    # aligned with posetail's scorer config
+  margin: 0.25
+  precision_reg_weight: 0.15
+  score_reg_weight: 0.001
+  # same-label pull |s_close0 - s_close1| (good view A vs anchor view B), applied only to rows
+  # already ranked right in both views (selective, Xuan et al. 2020; as in tailcyclenet) --
+  # pulling on every row can collapse a fresh scorer to a constant score
+  same_label_pull_weight: 1.0
+  same_label_pull_selective: true
+
+corruption:              # applied to the single-instance binary mask
+  # Tuned to the REAL LSD-vs-manual-GT errors on the two GT boxes (pair_stats from
+  # dev/scratch/expid82_score/error_stats.py, 9 nm patches): the LSD segmentations are
+  # over-segmented -- ~83% (cortex) / ~91% (hippocampus) of LSD pieces of a GT object are split-like
+  # and usually small (kept share median 0.16, 10-90% 0.06-0.76), ~14% / ~6% are merges, often
+  # large (added median 0.45-0.7x the object, up to >6x), ~2% boundary (cortex adds as well as
+  # removes). So vs v3: splits keep a chip more often, merges are twice as common, and the
+  # morphological op may dilate as well as erode. Entries are a probability or {p: prob, **op params}.
+  split_instance:
+    p: 0.45
+    keep_frac: [[0.05, 0.3], [0.05, 0.3], [0.3, 0.75], [0.75, 0.97]]
+  merge_neighbor:
+    p: 0.3
+    whole_prob: 0.5
+    part_frac: [0.05, 1.0]
+  morphological:
+    p: 0.2
+    erode_prob: 0.6
+    max_iter: 3
+    local_frac: [0.1, 0.6]
+  rough_edges:
+    p: 0.05
+    density: [0.1, 0.3]
+    shell_depth: 2
+  structured_holes:
+    p: 0.1
+    size_frac: [0.1, 0.3]
+  drop_add_regions:
+    p: 0.05
+    add_prob: 0.0
+  bite: 0.05
+  edge_columns: 0.02
+  affine_shift: 0.02
+  fragment: 0.0
+
+training:
+  learning_rate: 2.0e-4     # ~sqrt-scaled for batch 8 (v2: 1e-4 at batch 1)
+  weight_decay: 0.05
+  warmup_epochs: 2
+  max_epochs: 500
+  unfreeze_encoder_epoch: 50
+  encoder_lr: 2.0e-5        # 10x below the heads' learning_rate
+  # fp32: a NaN loss killed the 16-mixed run at step 14585 (epoch 227) and fp16 overflow is
+  # the likely source -- LayerNorm2d squares activations in a dtype that dies past |x|>256.
+  precision: "32-true"
+  gradient_clip_val: 20.0
+  checkpoint_every_n_epochs: 25
+  # base results dir; each run gets its own subfolder holding wandb files + checkpoints +
+  # config.yaml. wandb on -> <output_dir>/wandb/run-<ts>-<id>/{checkpoints,config.yaml};
+  # wandb off -> <output_dir>/run-<ts>/{checkpoints,csv_logs,config.yaml}
+  output_dir: "/groups/karashchuk/home/karashchukl/results/segscorer/lsd9nm_p034"
+  log_every_n_steps: 5
+  limit_train_batches: 1.0
+  limit_val_batches: 1.0
+
+# held-out check against the manual GT (labels/manual_gt-cell-final) in each tissue (GTBoxEval):
+# every N epochs score the GT and the LSD segmentation on the same patches inside the GT box and
+# log gtbox_<tissue>/* -- how well the LSD segment score tracks IoU / VOI vs GT and how many GT
+# objects are flagged (false alarms). Raw scores only.
+gt_eval:
+  enabled: true
+  every_n_epochs: 50
+  boxes:
+    - name: cortex
+      gt_config: configs/data/lsd9nm_cortex_gtbox_gt.yaml
+      pr_config: configs/data/lsd9nm_cortex_gtbox_pr.yaml
+    - name: hippocampus
+      gt_config: configs/data/lsd9nm_hippocampus_gtbox_gt.yaml
+      pr_config: configs/data/lsd9nm_hippocampus_gtbox_pr.yaml
+  min_patch_vox: 2000       # raw score = voxel-weighted mean over patches with >= this many voxels
+  flag_thresh: -0.1         # raw clean/corrupt threshold
+
+wandb:
+  enabled: true
+  project: "segmentation-scorer"
+  mode: "online"
+  # dir defaults to <output_dir>/wandb; set here to override
