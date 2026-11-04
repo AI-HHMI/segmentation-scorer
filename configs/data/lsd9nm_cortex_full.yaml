@@ -1,0 +1,24 @@
+# miao SEQUENTIAL non-overlapping 96^3 grid over the whole Cortex LSD segmentation (raw-s0 voxels
+# 36..N-36 on every axis, xyz), 9 nm -- same geometry and normalization as lsd9nm_train.yaml.
+# Used by scripts/score_volume.py to score every LSD segment.
+volumes:
+- name: Cortex LSD seg (full)
+  path: /groups/karashchuk/karashchuklab/segmentation-datasets/lsd_9nm/Cortex.zarr
+  image_key: raw
+  label_key: seg
+  zarr_version: zarr3
+  normalize: true
+  normalize_min: 180.0
+  normalize_max: 560.0
+  bounding_box:
+  - [36, 2523]
+  - [36, 2523]
+  - [36, 733]
+resolutions:
+- [9.0, 9.0, 9.0]
+output_axes: lcxyz
+patch_size: [96, 96, 96]
+bbox_mode: relative
+sampling: sequential
+overlap: 0
+cache_bytes: 1073741824
