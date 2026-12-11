@@ -3,14 +3,14 @@
 # Output lcxyz: image (L,C,X,Y,Z) with C=1, label (L,X,Y,Z), as ExPID82.
 volumes:
 - name: fish3-c010 GT t1
-  path: /nvme1/karashchukl/polianka-data/topics/segmentation-scorer-057be2/roots/segmentation-scorer-057be2/dev/sessions/zebrafish-prediction-scoring/sidecars/c1/fish3_raw_c1.zarr
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_raw_c1.zarr
   image_key: raw
   label_key: labels/manual_gt-cell-t1_postproofread
   zarr_version: zarr2
   normalize: true
   fixed_axes: {t: 1}
 - name: roi1-c001 GT t5 (id 325 removed)
-  path: /nvme1/karashchukl/polianka-data/topics/segmentation-scorer-057be2/roots/segmentation-scorer-057be2/dev/sessions/zebrafish-prediction-scoring/sidecars/c1/roi1_gtclean_c1.zarr
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_gtclean_c1.zarr
   image_key: raw
   label_key: labels/manual_gt-cell-t5_clean
   zarr_version: zarr2

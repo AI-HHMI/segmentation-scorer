@@ -3,14 +3,14 @@
 # Output lcxyz: image (L,C,X,Y,Z) with C=1, label (L,X,Y,Z), as ExPID82.
 volumes:
 - name: roi1-c001 held-out pred t80
-  path: /nvme1/karashchukl/polianka-data/topics/segmentation-scorer-057be2/roots/segmentation-scorer-057be2/dev/sessions/zebrafish-prediction-scoring/sidecars/c1/roi1_pred_c1.zarr
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
   image_key: raw
   label_key: labels/pred_min21123
   zarr_version: zarr2
   normalize: true
   fixed_axes: {t: 80}
 - name: thayer-c001 held-out pred t25
-  path: /nvme1/karashchukl/polianka-data/topics/segmentation-scorer-057be2/roots/segmentation-scorer-057be2/dev/sessions/zebrafish-prediction-scoring/sidecars/thayer-c001_pred_v3.zarr
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
   image_key: raw
   label_key: labels/pred_min21123
   zarr_version: zarr3
