@@ -1,26 +1,24 @@
 # miao VolumeDataset config for zebrafish scorer (GT-eval prediction labels on the same held-out patches).
-# Geometry: native 108/108/200 nm (xyz), no resampling; the scale-aware muvit checkpoint takes pixel_size.
-# c:0 pins channel 0 on the 2-channel crops; thayer-c001 has one channel.
-# Prediction and clean-GT labels come from sidecars in the session folder (scratch/convert_pred_v2.py,
-# scratch/make_gt_clean.py); raw is symlinked to the raw crops.
+# Channel: 2-channel crops use a channel-1 view (sidecars/c1, channel 0 only); c is not pinned.
+# Output lcxyz: image (L,C,X,Y,Z) with C=1, label (L,X,Y,Z), as ExPID82.
 volumes:
 - name: roi1-c001 held-out pred t80
-  path: /nvme1/karashchukl/polianka-data/topics/segmentation-scorer-057be2/roots/segmentation-scorer-057be2/dev/sessions/zebrafish-prediction-scoring/sidecars/roi1-c001_pred_v2.zarr
+  path: /nvme1/karashchukl/polianka-data/topics/segmentation-scorer-057be2/roots/segmentation-scorer-057be2/dev/sessions/zebrafish-prediction-scoring/sidecars/c1/roi1_pred_c1.zarr
   image_key: raw
   label_key: labels/pred_min21123
   zarr_version: zarr2
   normalize: true
-  fixed_axes: {t: 80, c: 0}
+  fixed_axes: {t: 80}
 - name: thayer-c001 held-out pred t25
   path: /nvme1/karashchukl/polianka-data/topics/segmentation-scorer-057be2/roots/segmentation-scorer-057be2/dev/sessions/zebrafish-prediction-scoring/sidecars/thayer-c001_pred_v3.zarr
   image_key: raw
   label_key: labels/pred_min21123
   zarr_version: zarr3
   normalize: true
-  fixed_axes: {t: 25, c: 0}
+  fixed_axes: {t: 25}
 resolutions:
 - [108.0, 108.0, 200.0]
-output_axes: lxyz
+output_axes: lcxyz
 patch_size: [96, 96, 96]
 bbox_mode: relative
 cache_bytes: 1073741824

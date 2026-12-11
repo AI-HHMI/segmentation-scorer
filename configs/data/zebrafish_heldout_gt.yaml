@@ -1,26 +1,24 @@
 # miao VolumeDataset config for zebrafish scorer (GT-eval GT labels on held-out frames, sequential 96^3 grid, same patches as zebrafish_heldout_pr.yaml).
-# Geometry: native 108/108/200 nm (xyz), no resampling; the scale-aware muvit checkpoint takes pixel_size.
-# c:0 pins channel 0 on the 2-channel crops; thayer-c001 has one channel.
-# Prediction and clean-GT labels come from sidecars in the session folder (scratch/convert_pred_v2.py,
-# scratch/make_gt_clean.py); raw is symlinked to the raw crops.
+# Channel: 2-channel crops use a channel-1 view (sidecars/c1, channel 0 only); c is not pinned.
+# Output lcxyz: image (L,C,X,Y,Z) with C=1, label (L,X,Y,Z), as ExPID82.
 volumes:
 - name: roi1-c001 held-out GT t80
-  path: /groups/miaai/miaai/lmd-v0.0.1/data/lm-zebrafish-Betzig-mosaic-20251001_20250324_mem-histone_fish1_72hpf_roi1/crop-001_000x_000y_000z_96t_2c.zarr
+  path: /nvme1/karashchukl/polianka-data/topics/segmentation-scorer-057be2/roots/segmentation-scorer-057be2/dev/sessions/zebrafish-prediction-scoring/sidecars/c1/roi1_raw_c1.zarr
   image_key: raw
   label_key: labels/manual_gt-cell-t80_postproofread
   zarr_version: zarr2
   normalize: true
-  fixed_axes: {t: 80, c: 0}
+  fixed_axes: {t: 80}
 - name: thayer-c001 held-out GT t25
   path: /groups/miaai/miaai/lmd-v0.0.1/data/lm-zebrafish-Betzig-mosaic-example_annotations_Thayer/crop-001_dsr_timeseries_48t_1c.zarr
   image_key: raw
   label_key: labels/manual_gt-cell-t25_postproofread
   zarr_version: zarr3
   normalize: true
-  fixed_axes: {t: 25, c: 0}
+  fixed_axes: {t: 25}
 resolutions:
 - [108.0, 108.0, 200.0]
-output_axes: lxyz
+output_axes: lcxyz
 patch_size: [96, 96, 96]
 bbox_mode: relative
 cache_bytes: 1073741824
