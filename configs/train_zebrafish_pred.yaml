@@ -97,12 +97,11 @@ training:
   limit_train_batches: 1.0
   limit_val_batches: 1.0
 
-# held-out check against manual GT (GTBoxEval) on roi1 t80 and thayer t25: every N epochs score the GT and the
-# proofread labels on the same 168 patches inside the GT box and log gtbox/* -- how well the
-# proofread score tracks IoU / VOI vs GT, how many GT objects are flagged (false alarms), and
-# the score of GT 239835 (a correct small object v1 flagged). Raw scores only.
+# GTBoxEval is OFF for zebrafish: segscorer/gt_eval.py expects ExPID82-style 3D zyx OME arrays with an 'ome' attrs
+# key and a GT box; these 5D t,c,x,y,z views fail at _level0 (KeyError 'ome', gt_eval.py:106) and box_arrays would
+# not broadcast (gt_eval.py:122). Held-out roi1 t80 and thayer t25 are scored after training instead.
 gt_eval:
-  enabled: true
+  enabled: false
   every_n_epochs: 50
   gt_config: configs/data/zebrafish_heldout_gt.yaml
   pr_config: configs/data/zebrafish_heldout_pr.yaml
