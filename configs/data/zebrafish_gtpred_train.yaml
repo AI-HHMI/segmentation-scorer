@@ -1,0 +1,4002 @@
+# GT scorer + prediction scorer data: 4 manual GT volumes (weight 123.5 each, so GT = 50% of draws) + 494 prediction volumes (weight 1).
+volumes:
+- name: fish3-c010 GT t1
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_raw_c1.zarr
+  image_key: raw
+  label_key: labels/manual_gt-cell-t1_postproofread
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 1
+  weight: 123.5
+- name: roi1-c001 GT t5 (id 325 removed)
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_gtclean_c1.zarr
+  image_key: raw
+  label_key: labels/manual_gt-cell-t5_clean
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 5
+  weight: 123.5
+- name: thayer-c001 GT t10
+  path: /groups/miaai/miaai/lmd-v0.0.1/data/lm-zebrafish-Betzig-mosaic-example_annotations_Thayer/crop-001_dsr_timeseries_48t_1c.zarr
+  image_key: raw
+  label_key: labels/manual_gt-cell-t10_postproofread
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 10
+  weight: 123.5
+- name: thayer-c001 GT t40
+  path: /groups/miaai/miaai/lmd-v0.0.1/data/lm-zebrafish-Betzig-mosaic-example_annotations_Thayer/crop-001_dsr_timeseries_48t_1c.zarr
+  image_key: raw
+  label_key: labels/manual_gt-cell-t40_postproofread
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 40
+  weight: 123.5
+- name: fish3 pred t0
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 0
+- name: fish3 pred t1
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 1
+- name: fish3 pred t2
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 2
+- name: fish3 pred t3
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 3
+- name: fish3 pred t4
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 4
+- name: fish3 pred t5
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 5
+- name: fish3 pred t6
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 6
+- name: fish3 pred t7
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 7
+- name: fish3 pred t8
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 8
+- name: fish3 pred t9
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 9
+- name: fish3 pred t10
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 10
+- name: fish3 pred t11
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 11
+- name: fish3 pred t12
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 12
+- name: fish3 pred t13
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 13
+- name: fish3 pred t14
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 14
+- name: fish3 pred t15
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 15
+- name: fish3 pred t16
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 16
+- name: fish3 pred t17
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 17
+- name: fish3 pred t18
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 18
+- name: fish3 pred t19
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 19
+- name: fish3 pred t20
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 20
+- name: fish3 pred t21
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 21
+- name: fish3 pred t22
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 22
+- name: fish3 pred t23
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 23
+- name: fish3 pred t24
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 24
+- name: fish3 pred t25
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 25
+- name: fish3 pred t26
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 26
+- name: fish3 pred t27
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 27
+- name: fish3 pred t28
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 28
+- name: fish3 pred t29
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 29
+- name: fish3 pred t30
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 30
+- name: fish3 pred t31
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 31
+- name: fish3 pred t32
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 32
+- name: fish3 pred t33
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 33
+- name: fish3 pred t34
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 34
+- name: fish3 pred t35
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 35
+- name: fish3 pred t36
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 36
+- name: fish3 pred t37
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 37
+- name: fish3 pred t38
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 38
+- name: fish3 pred t39
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 39
+- name: fish3 pred t40
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 40
+- name: fish3 pred t41
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 41
+- name: fish3 pred t42
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 42
+- name: fish3 pred t43
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 43
+- name: fish3 pred t44
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 44
+- name: fish3 pred t45
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 45
+- name: fish3 pred t46
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 46
+- name: fish3 pred t47
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 47
+- name: fish3 pred t48
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 48
+- name: fish3 pred t49
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 49
+- name: fish3 pred t50
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 50
+- name: fish3 pred t51
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 51
+- name: fish3 pred t52
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 52
+- name: fish3 pred t53
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 53
+- name: fish3 pred t54
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 54
+- name: fish3 pred t55
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 55
+- name: fish3 pred t56
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 56
+- name: fish3 pred t57
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 57
+- name: fish3 pred t58
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 58
+- name: fish3 pred t59
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 59
+- name: fish3 pred t60
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 60
+- name: fish3 pred t61
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 61
+- name: fish3 pred t62
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 62
+- name: fish3 pred t63
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 63
+- name: fish3 pred t64
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 64
+- name: fish3 pred t65
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 65
+- name: fish3 pred t66
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 66
+- name: fish3 pred t67
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 67
+- name: fish3 pred t68
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 68
+- name: fish3 pred t69
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 69
+- name: fish3 pred t70
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 70
+- name: fish3 pred t71
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 71
+- name: fish3 pred t72
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 72
+- name: fish3 pred t73
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 73
+- name: fish3 pred t74
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 74
+- name: fish3 pred t75
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 75
+- name: fish3 pred t76
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 76
+- name: fish3 pred t77
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 77
+- name: fish3 pred t78
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 78
+- name: fish3 pred t79
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 79
+- name: fish3 pred t80
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 80
+- name: fish3 pred t81
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 81
+- name: fish3 pred t82
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 82
+- name: fish3 pred t83
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 83
+- name: fish3 pred t84
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 84
+- name: fish3 pred t85
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 85
+- name: fish3 pred t86
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 86
+- name: fish3 pred t87
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 87
+- name: fish3 pred t88
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 88
+- name: fish3 pred t89
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 89
+- name: fish3 pred t90
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 90
+- name: fish3 pred t91
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 91
+- name: fish3 pred t92
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 92
+- name: fish3 pred t93
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 93
+- name: fish3 pred t94
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 94
+- name: fish3 pred t95
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 95
+- name: fish3 pred t96
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 96
+- name: fish3 pred t97
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 97
+- name: fish3 pred t98
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 98
+- name: fish3 pred t99
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 99
+- name: fish3 pred t100
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 100
+- name: fish3 pred t101
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 101
+- name: fish3 pred t102
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 102
+- name: fish3 pred t103
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 103
+- name: fish3 pred t104
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 104
+- name: fish3 pred t105
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 105
+- name: fish3 pred t106
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 106
+- name: fish3 pred t107
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 107
+- name: fish3 pred t108
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 108
+- name: fish3 pred t109
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 109
+- name: fish3 pred t110
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 110
+- name: fish3 pred t111
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 111
+- name: fish3 pred t112
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 112
+- name: fish3 pred t113
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 113
+- name: fish3 pred t114
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 114
+- name: fish3 pred t115
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 115
+- name: fish3 pred t116
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 116
+- name: fish3 pred t117
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 117
+- name: fish3 pred t118
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 118
+- name: fish3 pred t119
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 119
+- name: fish3 pred t120
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 120
+- name: fish3 pred t121
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 121
+- name: fish3 pred t122
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 122
+- name: fish3 pred t123
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 123
+- name: fish3 pred t124
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 124
+- name: fish3 pred t125
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 125
+- name: fish3 pred t126
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 126
+- name: fish3 pred t127
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 127
+- name: fish3 pred t128
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 128
+- name: fish3 pred t129
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 129
+- name: fish3 pred t130
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 130
+- name: fish3 pred t131
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 131
+- name: fish3 pred t132
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 132
+- name: fish3 pred t133
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 133
+- name: fish3 pred t134
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 134
+- name: fish3 pred t135
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 135
+- name: fish3 pred t136
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 136
+- name: fish3 pred t137
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 137
+- name: fish3 pred t138
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 138
+- name: fish3 pred t139
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 139
+- name: fish3 pred t140
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 140
+- name: fish3 pred t141
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 141
+- name: fish3 pred t142
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 142
+- name: fish3 pred t143
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 143
+- name: fish3 pred t144
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 144
+- name: fish3 pred t145
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 145
+- name: fish3 pred t146
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 146
+- name: fish3 pred t147
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 147
+- name: fish3 pred t148
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 148
+- name: fish3 pred t149
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 149
+- name: fish3 pred t150
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 150
+- name: fish3 pred t151
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 151
+- name: fish3 pred t152
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 152
+- name: fish3 pred t153
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 153
+- name: fish3 pred t154
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 154
+- name: fish3 pred t155
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 155
+- name: fish3 pred t156
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 156
+- name: fish3 pred t157
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 157
+- name: fish3 pred t158
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 158
+- name: fish3 pred t159
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 159
+- name: fish3 pred t160
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 160
+- name: fish3 pred t161
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 161
+- name: fish3 pred t162
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 162
+- name: fish3 pred t163
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 163
+- name: fish3 pred t164
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 164
+- name: fish3 pred t165
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 165
+- name: fish3 pred t166
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 166
+- name: fish3 pred t167
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 167
+- name: fish3 pred t168
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 168
+- name: fish3 pred t169
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 169
+- name: fish3 pred t170
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 170
+- name: fish3 pred t171
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 171
+- name: fish3 pred t172
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 172
+- name: fish3 pred t173
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 173
+- name: fish3 pred t174
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 174
+- name: fish3 pred t175
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 175
+- name: fish3 pred t176
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 176
+- name: fish3 pred t177
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 177
+- name: fish3 pred t178
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 178
+- name: fish3 pred t179
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 179
+- name: fish3 pred t180
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 180
+- name: fish3 pred t181
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 181
+- name: fish3 pred t182
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 182
+- name: fish3 pred t183
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 183
+- name: fish3 pred t184
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 184
+- name: fish3 pred t185
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 185
+- name: fish3 pred t186
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 186
+- name: fish3 pred t187
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 187
+- name: fish3 pred t188
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 188
+- name: fish3 pred t189
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 189
+- name: fish3 pred t190
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 190
+- name: fish3 pred t191
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 191
+- name: fish3 pred t192
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 192
+- name: fish3 pred t193
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 193
+- name: fish3 pred t194
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 194
+- name: fish3 pred t195
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 195
+- name: fish3 pred t196
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 196
+- name: fish3 pred t197
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 197
+- name: fish3 pred t198
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 198
+- name: fish3 pred t199
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 199
+- name: fish3 pred t200
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 200
+- name: fish3 pred t201
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 201
+- name: fish3 pred t202
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 202
+- name: fish3 pred t203
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 203
+- name: fish3 pred t204
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 204
+- name: fish3 pred t205
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 205
+- name: fish3 pred t206
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 206
+- name: fish3 pred t207
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 207
+- name: fish3 pred t208
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 208
+- name: fish3 pred t209
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 209
+- name: fish3 pred t210
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 210
+- name: fish3 pred t211
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 211
+- name: fish3 pred t212
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 212
+- name: fish3 pred t213
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 213
+- name: fish3 pred t214
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 214
+- name: fish3 pred t215
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 215
+- name: fish3 pred t216
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 216
+- name: fish3 pred t217
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 217
+- name: fish3 pred t218
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 218
+- name: fish3 pred t219
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 219
+- name: fish3 pred t220
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 220
+- name: fish3 pred t221
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 221
+- name: fish3 pred t222
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 222
+- name: fish3 pred t223
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 223
+- name: fish3 pred t224
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 224
+- name: fish3 pred t225
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 225
+- name: fish3 pred t226
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 226
+- name: fish3 pred t227
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 227
+- name: fish3 pred t228
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 228
+- name: fish3 pred t229
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 229
+- name: fish3 pred t230
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 230
+- name: fish3 pred t231
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 231
+- name: fish3 pred t232
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 232
+- name: fish3 pred t233
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 233
+- name: fish3 pred t234
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 234
+- name: fish3 pred t235
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 235
+- name: fish3 pred t236
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 236
+- name: fish3 pred t237
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 237
+- name: fish3 pred t238
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 238
+- name: fish3 pred t239
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 239
+- name: fish3 pred t240
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 240
+- name: fish3 pred t241
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 241
+- name: fish3 pred t242
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 242
+- name: fish3 pred t243
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 243
+- name: fish3 pred t244
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 244
+- name: fish3 pred t245
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 245
+- name: fish3 pred t246
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 246
+- name: fish3 pred t247
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 247
+- name: fish3 pred t248
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 248
+- name: fish3 pred t249
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 249
+- name: fish3 pred t250
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 250
+- name: fish3 pred t251
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 251
+- name: fish3 pred t252
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 252
+- name: fish3 pred t253
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 253
+- name: fish3 pred t254
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 254
+- name: fish3 pred t255
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 255
+- name: fish3 pred t256
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 256
+- name: fish3 pred t257
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 257
+- name: fish3 pred t258
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 258
+- name: fish3 pred t259
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 259
+- name: fish3 pred t260
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 260
+- name: fish3 pred t261
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 261
+- name: fish3 pred t262
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 262
+- name: fish3 pred t263
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 263
+- name: fish3 pred t264
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 264
+- name: fish3 pred t265
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 265
+- name: fish3 pred t266
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 266
+- name: fish3 pred t267
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 267
+- name: fish3 pred t268
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 268
+- name: fish3 pred t269
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 269
+- name: fish3 pred t270
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 270
+- name: fish3 pred t271
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 271
+- name: fish3 pred t272
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 272
+- name: fish3 pred t273
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 273
+- name: fish3 pred t274
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 274
+- name: fish3 pred t275
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 275
+- name: fish3 pred t276
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 276
+- name: fish3 pred t277
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 277
+- name: fish3 pred t278
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 278
+- name: fish3 pred t279
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 279
+- name: fish3 pred t280
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 280
+- name: fish3 pred t281
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 281
+- name: fish3 pred t282
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 282
+- name: fish3 pred t283
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 283
+- name: fish3 pred t284
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 284
+- name: fish3 pred t285
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 285
+- name: fish3 pred t286
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 286
+- name: fish3 pred t287
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/fish3_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 287
+- name: roi1 pred t0
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 0
+- name: roi1 pred t1
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 1
+- name: roi1 pred t2
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 2
+- name: roi1 pred t3
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 3
+- name: roi1 pred t4
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 4
+- name: roi1 pred t5
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 5
+- name: roi1 pred t6
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 6
+- name: roi1 pred t7
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 7
+- name: roi1 pred t8
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 8
+- name: roi1 pred t9
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 9
+- name: roi1 pred t10
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 10
+- name: roi1 pred t11
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 11
+- name: roi1 pred t12
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 12
+- name: roi1 pred t13
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 13
+- name: roi1 pred t14
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 14
+- name: roi1 pred t15
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 15
+- name: roi1 pred t16
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 16
+- name: roi1 pred t17
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 17
+- name: roi1 pred t18
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 18
+- name: roi1 pred t19
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 19
+- name: roi1 pred t20
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 20
+- name: roi1 pred t21
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 21
+- name: roi1 pred t22
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 22
+- name: roi1 pred t23
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 23
+- name: roi1 pred t24
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 24
+- name: roi1 pred t25
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 25
+- name: roi1 pred t26
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 26
+- name: roi1 pred t27
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 27
+- name: roi1 pred t28
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 28
+- name: roi1 pred t29
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 29
+- name: roi1 pred t30
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 30
+- name: roi1 pred t31
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 31
+- name: roi1 pred t32
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 32
+- name: roi1 pred t33
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 33
+- name: roi1 pred t34
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 34
+- name: roi1 pred t35
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 35
+- name: roi1 pred t36
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 36
+- name: roi1 pred t37
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 37
+- name: roi1 pred t38
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 38
+- name: roi1 pred t39
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 39
+- name: roi1 pred t40
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 40
+- name: roi1 pred t41
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 41
+- name: roi1 pred t42
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 42
+- name: roi1 pred t43
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 43
+- name: roi1 pred t44
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 44
+- name: roi1 pred t45
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 45
+- name: roi1 pred t46
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 46
+- name: roi1 pred t47
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 47
+- name: roi1 pred t48
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 48
+- name: roi1 pred t49
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 49
+- name: roi1 pred t50
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 50
+- name: roi1 pred t51
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 51
+- name: roi1 pred t52
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 52
+- name: roi1 pred t53
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 53
+- name: roi1 pred t54
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 54
+- name: roi1 pred t55
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 55
+- name: roi1 pred t56
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 56
+- name: roi1 pred t57
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 57
+- name: roi1 pred t58
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 58
+- name: roi1 pred t59
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 59
+- name: roi1 pred t60
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 60
+- name: roi1 pred t61
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 61
+- name: roi1 pred t62
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 62
+- name: roi1 pred t63
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 63
+- name: roi1 pred t64
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 64
+- name: roi1 pred t65
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 65
+- name: roi1 pred t66
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 66
+- name: roi1 pred t67
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 67
+- name: roi1 pred t68
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 68
+- name: roi1 pred t69
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 69
+- name: roi1 pred t70
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 70
+- name: roi1 pred t71
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 71
+- name: roi1 pred t72
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 72
+- name: roi1 pred t73
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 73
+- name: roi1 pred t74
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 74
+- name: roi1 pred t75
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 75
+- name: roi1 pred t76
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 76
+- name: roi1 pred t77
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 77
+- name: roi1 pred t78
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 78
+- name: roi1 pred t79
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 79
+- name: roi1 pred t81
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 81
+- name: roi1 pred t82
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 82
+- name: roi1 pred t83
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 83
+- name: roi1 pred t84
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 84
+- name: roi1 pred t85
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 85
+- name: roi1 pred t86
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 86
+- name: roi1 pred t87
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 87
+- name: roi1 pred t88
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 88
+- name: roi1 pred t89
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 89
+- name: roi1 pred t90
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 90
+- name: roi1 pred t91
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 91
+- name: roi1 pred t92
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 92
+- name: roi1 pred t93
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 93
+- name: roi1 pred t94
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 94
+- name: roi1 pred t95
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/roi1_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 95
+- name: thayer pred t0
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 0
+- name: thayer pred t1
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 1
+- name: thayer pred t2
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 2
+- name: thayer pred t3
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 3
+- name: thayer pred t4
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 4
+- name: thayer pred t5
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 5
+- name: thayer pred t6
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 6
+- name: thayer pred t7
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 7
+- name: thayer pred t8
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 8
+- name: thayer pred t9
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 9
+- name: thayer pred t10
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 10
+- name: thayer pred t11
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 11
+- name: thayer pred t12
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 12
+- name: thayer pred t13
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 13
+- name: thayer pred t14
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 14
+- name: thayer pred t15
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 15
+- name: thayer pred t16
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 16
+- name: thayer pred t17
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 17
+- name: thayer pred t18
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 18
+- name: thayer pred t19
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 19
+- name: thayer pred t20
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 20
+- name: thayer pred t21
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 21
+- name: thayer pred t22
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 22
+- name: thayer pred t23
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 23
+- name: thayer pred t24
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 24
+- name: thayer pred t26
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 26
+- name: thayer pred t27
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 27
+- name: thayer pred t28
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 28
+- name: thayer pred t29
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 29
+- name: thayer pred t30
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 30
+- name: thayer pred t31
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 31
+- name: thayer pred t32
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 32
+- name: thayer pred t33
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 33
+- name: thayer pred t34
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 34
+- name: thayer pred t35
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 35
+- name: thayer pred t36
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 36
+- name: thayer pred t37
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 37
+- name: thayer pred t38
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 38
+- name: thayer pred t39
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 39
+- name: thayer pred t40
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 40
+- name: thayer pred t41
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 41
+- name: thayer pred t42
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 42
+- name: thayer pred t43
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 43
+- name: thayer pred t44
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 44
+- name: thayer pred t45
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 45
+- name: thayer pred t46
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 46
+- name: thayer pred t47
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/thayer-c001_pred_v3.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr3
+  normalize: true
+  fixed_axes:
+    t: 47
+- name: b11 pred t0
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 0
+- name: b11 pred t1
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 1
+- name: b11 pred t2
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 2
+- name: b11 pred t3
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 3
+- name: b11 pred t4
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 4
+- name: b11 pred t5
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 5
+- name: b11 pred t6
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 6
+- name: b11 pred t7
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 7
+- name: b11 pred t8
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 8
+- name: b11 pred t9
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 9
+- name: b11 pred t10
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 10
+- name: b11 pred t11
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 11
+- name: b11 pred t12
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 12
+- name: b11 pred t13
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 13
+- name: b11 pred t14
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 14
+- name: b11 pred t15
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 15
+- name: b11 pred t16
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 16
+- name: b11 pred t17
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 17
+- name: b11 pred t18
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 18
+- name: b11 pred t19
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 19
+- name: b11 pred t20
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 20
+- name: b11 pred t21
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 21
+- name: b11 pred t22
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 22
+- name: b11 pred t23
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 23
+- name: b11 pred t24
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 24
+- name: b11 pred t25
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 25
+- name: b11 pred t26
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 26
+- name: b11 pred t27
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 27
+- name: b11 pred t28
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 28
+- name: b11 pred t29
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 29
+- name: b11 pred t30
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 30
+- name: b11 pred t31
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b11_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 31
+- name: b24 pred t0
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 0
+- name: b24 pred t1
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 1
+- name: b24 pred t2
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 2
+- name: b24 pred t3
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 3
+- name: b24 pred t4
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 4
+- name: b24 pred t5
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 5
+- name: b24 pred t6
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 6
+- name: b24 pred t7
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 7
+- name: b24 pred t8
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 8
+- name: b24 pred t9
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 9
+- name: b24 pred t10
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 10
+- name: b24 pred t11
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 11
+- name: b24 pred t12
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 12
+- name: b24 pred t13
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 13
+- name: b24 pred t14
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 14
+- name: b24 pred t15
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 15
+- name: b24 pred t16
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 16
+- name: b24 pred t17
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 17
+- name: b24 pred t18
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 18
+- name: b24 pred t19
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 19
+- name: b24 pred t20
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 20
+- name: b24 pred t21
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 21
+- name: b24 pred t22
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 22
+- name: b24 pred t23
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 23
+- name: b24 pred t24
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 24
+- name: b24 pred t25
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 25
+- name: b24 pred t26
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 26
+- name: b24 pred t27
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 27
+- name: b24 pred t28
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 28
+- name: b24 pred t29
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 29
+- name: b24 pred t30
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 30
+- name: b24 pred t31
+  path: /groups/karashchuk/home/karashchukl/results/segscorer/zebrafish_data/c1/b24_pred_c1.zarr
+  image_key: raw
+  label_key: labels/pred_min21123
+  zarr_version: zarr2
+  normalize: true
+  fixed_axes:
+    t: 31
+resolutions:
+- - 108.0
+  - 108.0
+  - 200.0
+output_axes: lcxyz
+patch_size:
+- 96
+- 96
+- 96
+bbox_mode: relative
+cache_bytes: 1073741824
+samples_per_epoch: 512
